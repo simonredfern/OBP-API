@@ -78,7 +78,7 @@ object NotificationUtil extends MdcLoggable {
       val info =
         s"""
            |Sending email is omitted.
-           |User: $user
+           |User: ${user.map(_.userId).openOr("none")}
            |Props mail.api.consumer.registered.sender.address: ${APIUtil.getPropsValue("mail.api.consumer.registered.sender.address")}
            |Reason: $queued
            |""".stripMargin

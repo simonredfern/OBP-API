@@ -53,7 +53,7 @@ trait CreateAuthUsers {
     val existingAuthUser = AuthUser.findByUsername(u.user_name)
 
     if(existingAuthUser.isDefined) {
-      logger.warn(s"Existing AuthUser with email ${u.email} detected in data import where no ResourceUser was found")
+      logger.warn(s"Existing AuthUser with username ${u.user_name} detected in data import where no ResourceUser was found")
       Failure(s"User with email ${u.email} already exist (and may be different (e.g. different display_name)")
     } else {
       val authUser = AuthUser(

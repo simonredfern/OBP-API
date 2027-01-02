@@ -188,7 +188,7 @@ object MessageOutboxRelay extends MdcLoggable {
       sent match {
         case Full(messageId) =>
           MessageOutbox.markDelivered(row.id, messageId)
-          logger.info(s"message outbox row ${row.id}: ${row.operationName} to ${row.targetId} DELIVERED")
+          logger.info(s"message outbox row ${row.id}: ${row.operationName} DELIVERED")
         case failure =>
           val error = failure match {
             case Failure(msg, _, _) => msg
@@ -197,7 +197,7 @@ object MessageOutboxRelay extends MdcLoggable {
           // The claim already counted this attempt.
           val status = if (row.attempts >= maxEmailAttempts) MessageOutbox.STATUS_STICKY else MessageOutbox.STATUS_PENDING
           MessageOutbox.setStatusAndError(row.id, status, error.take(2000))
-          logger.warn(s"message outbox row ${row.id}: ${row.operationName} to ${row.targetId} " +
+          logger.warn(s"message outbox row ${row.id}: ${row.operationName} " +
             s"not sent (attempt ${row.attempts}, now $status): $error")
       }
     }

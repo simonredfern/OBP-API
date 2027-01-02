@@ -431,7 +431,7 @@ object Consent extends MdcLoggable {
   }
 
   private def getOrCreateUser(subject: String, issuer: String, consentId: Option[String], name: Option[String], email: Option[String]): Future[(Box[User], Boolean)] = {
-    logger.debug(s"getOrCreateUser(subject($subject), issuer($issuer), name($name), email($email))")
+    logger.debug(s"getOrCreateUser(subject($subject), issuer($issuer), name($name), email given(${email.isDefined}))")
     Users.users.vend.getOrCreateUserByProviderIdFuture(
       provider = issuer,
       idGivenByProvider = subject,
@@ -908,7 +908,7 @@ object Consent extends MdcLoggable {
         Future(assertConsentStandard(storedConsent, ConsentStandardBG).get, Some(callContext))
       case Full(storedConsent) =>
         val user = Users.users.vend.getUserByUserId(storedConsent.userId)
-        logger.debug(s"applyBerlinGroupConsentRulesCommon.storedConsent.user : $user")
+        logger.debug(s"applyBerlinGroupConsentRulesCommon.storedConsent.user_id : ${user.map(_.userId)}")
         val updatedCallContext = callContext.copy(consenter = user)
         // This function MUST be called only once per call. I.e. it's date dependent
         val (canBeUsed, currentCounterState) = checkFrequencyPerDay(storedConsent)

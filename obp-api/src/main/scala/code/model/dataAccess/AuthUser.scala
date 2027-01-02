@@ -947,7 +947,7 @@ import net.liftweb.util.Helpers._
     logger.info(s"checkExternalUserViaConnector: checkExternalUserCredentials returned: ${connectorResult.getClass.getSimpleName}")
     connectorResult match {
       case Full(InboundExternalUser(aud, exp, iat, iss, sub, azp, email, emailVerified, name, userAuthContexts)) =>
-        logger.info(s"checkExternalUserViaConnector: successful response for sub: $sub, iss: $iss, email: $email")
+        logger.info(s"checkExternalUserViaConnector: successful response for sub: $sub, iss: $iss")
         val user = findAuthUserByUsernameAndProvider(sub, iss) match { // Check if the external user is already created locally
           case Full(user) if user.validated_? => // Return existing user if found
             logger.debug("external user already exists locally, using that one")
@@ -1121,7 +1121,7 @@ def restoreSomeSessions(): Unit = {
       (accountsHeld, _) <- Connector.connector.vend.getBankAccountsForUser(user.provider, user.name,callContext) map {
         connectorEmptyResponse(_, callContext)
       }
-      _ = logger.debug(s"--> for user($user): AuthUser.refreshUser.accountsHeld : ${accountsHeld}")
+      _ = logger.debug(s"--> for user_id(${user.userId}): AuthUser.refreshUser.accountsHeld : ${accountsHeld}")
 
       success = refreshViewsAccountAccessAndHolders(user, accountsHeld, callContext)
 
@@ -1135,7 +1135,7 @@ def restoreSomeSessions(): Unit = {
     for{
       (accountsHeld, _) <- Connector.connector.vend.getBankAccountsForUserLegacy(user.provider, user.name, callContext)
 
-      _ = logger.debug(s"--> for user($user): AuthUser.refreshUserLegacy.accountsHeld : ${accountsHeld}")
+      _ = logger.debug(s"--> for user_id(${user.userId}): AuthUser.refreshUserLegacy.accountsHeld : ${accountsHeld}")
 
       success = refreshViewsAccountAccessAndHolders(user, accountsHeld, callContext)
 
@@ -1296,7 +1296,7 @@ def restoreSomeSessions(): Unit = {
             val withNewToken = authUser.resetUniqueId().saveMe()
             val resetLink = Constant.HostName+
               passwordResetPath.mkString("/", "/", "/")+java.net.URLEncoder.encode(withNewToken.getUniqueId(), "UTF-8")
-            logger.warn(s"Password reset url is created for this user: $email")
+            logger.warn(s"Password reset url is created for the user with user_id $userId")
             // TODO Notify via email appropriate persons 
             resetLink
           case _ => ""

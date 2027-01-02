@@ -118,10 +118,7 @@ object CommonsEmailWrapper extends MdcLoggable {
     logger.info("=" * 80)
     logger.info("EMAIL TEST MODE - Email would be sent with the following content:")
     logger.info("=" * 80)
-    logger.info(s"From: ${content.from}")
-    logger.info(s"To: ${content.to.mkString(", ")}")
-    if (content.cc.nonEmpty) logger.info(s"CC: ${content.cc.mkString(", ")}")
-    if (content.bcc.nonEmpty) logger.info(s"BCC: ${content.bcc.mkString(", ")}")
+    logger.info(s"Recipients: ${content.to.size} to, ${content.cc.size} cc, ${content.bcc.size} bcc")
     logger.info(s"Subject: ${content.subject}")
     logger.info("-" * 80)
     content.textContent.foreach { text =>
@@ -170,13 +167,13 @@ object CommonsEmailWrapper extends MdcLoggable {
 
   def sendTextEmail(config: EmailConfig, content: EmailContent): Box[String] = {
     try {
-      logger.debug(s"Sending text email from ${content.from} to ${content.to.mkString(", ")}")
+      logger.debug(s"Sending text email to ${content.to.size} recipients")
       val session = createSession(config)
       val message = new MimeMessage(session)
       setCommonHeaders(message, content)
       message.setText(content.textContent.getOrElse(""), "UTF-8")
       Transport.send(message)
-      logger.info(s"sendTextEmail says: sent to=${content.to.mkString(",")} subject='${content.subject}' messageId=${message.getMessageID}")
+      logger.info(s"sendTextEmail says: sent to ${content.to.size} recipients subject='${content.subject}' messageId=${message.getMessageID}")
       Full(message.getMessageID)
     } catch {
       case e: Exception =>
@@ -201,7 +198,7 @@ object CommonsEmailWrapper extends MdcLoggable {
       setCommonHeaders(message, content)
       message.setText(content.textContent.getOrElse(""), "UTF-8")
       Transport.send(message)
-      logger.info(s"sendTextEmailEither says: sent to=${content.to.mkString(",")} subject='${content.subject}' messageId=${message.getMessageID}")
+      logger.info(s"sendTextEmailEither says: sent to ${content.to.size} recipients subject='${content.subject}' messageId=${message.getMessageID}")
       Right(message.getMessageID)
     } catch {
       case e: Throwable =>
@@ -233,7 +230,7 @@ object CommonsEmailWrapper extends MdcLoggable {
       }
       message.setContent(multipart)
       Transport.send(message)
-      logger.info(s"sendHtmlEmailEither says: sent to=${content.to.mkString(",")} subject='${content.subject}' messageId=${message.getMessageID}")
+      logger.info(s"sendHtmlEmailEither says: sent to ${content.to.size} recipients subject='${content.subject}' messageId=${message.getMessageID}")
       Right(message.getMessageID)
     } catch {
       case e: Throwable =>
@@ -244,7 +241,7 @@ object CommonsEmailWrapper extends MdcLoggable {
 
   def sendHtmlEmail(config: EmailConfig, content: EmailContent): Box[String] = {
     try {
-      logger.debug(s"Sending HTML email from ${content.from} to ${content.to.mkString(", ")}")
+      logger.debug(s"Sending HTML email to ${content.to.size} recipients")
       val session = createSession(config)
       val message = new MimeMessage(session)
       setCommonHeaders(message, content)
@@ -263,7 +260,7 @@ object CommonsEmailWrapper extends MdcLoggable {
       }
       message.setContent(multipart)
       Transport.send(message)
-      logger.info(s"sendHtmlEmail says: sent to=${content.to.mkString(",")} subject='${content.subject}' messageId=${message.getMessageID}")
+      logger.info(s"sendHtmlEmail says: sent to ${content.to.size} recipients subject='${content.subject}' messageId=${message.getMessageID}")
       Full(message.getMessageID)
     } catch {
       case e: Exception =>
@@ -274,7 +271,7 @@ object CommonsEmailWrapper extends MdcLoggable {
 
   def sendEmailWithAttachments(config: EmailConfig, content: EmailContent): Box[String] = {
     try {
-      logger.debug(s"Sending email with attachments from ${content.from} to ${content.to.mkString(", ")}")
+      logger.debug(s"Sending email with attachments to ${content.to.size} recipients")
       val session = createSession(config)
       val message = new MimeMessage(session)
       setCommonHeaders(message, content)
@@ -310,7 +307,7 @@ object CommonsEmailWrapper extends MdcLoggable {
       }
       message.setContent(multipart)
       Transport.send(message)
-      logger.info(s"sendEmailWithAttachments says: sent to=${content.to.mkString(",")} subject='${content.subject}' messageId=${message.getMessageID} attachments=${content.attachments.length}")
+      logger.info(s"sendEmailWithAttachments says: sent to ${content.to.size} recipients subject='${content.subject}' messageId=${message.getMessageID} attachments=${content.attachments.length}")
       Full(message.getMessageID)
     } catch {
       case e: Exception =>
