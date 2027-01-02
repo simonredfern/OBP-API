@@ -36,7 +36,7 @@ import code.util.Helper.MdcLoggable
 import com.nimbusds.jose.JWSAlgorithm
 import com.nimbusds.jose.crypto.{MACVerifier, RSASSAVerifier}
 import com.nimbusds.jose.jwk.{JWK, RSAKey}
-import com.nimbusds.jose.jwk.source.{JWKSource, RemoteJWKSet}
+import com.nimbusds.jose.jwk.source.{JWKSource, JWKSourceBuilder}
 import com.nimbusds.jose.proc.{JWSVerificationKeySelector, SecurityContext}
 import com.nimbusds.jose.util.{DefaultResourceRetriever, JSONObjectUtils}
 import com.nimbusds.jwt.proc.{BadJWTException, DefaultJWTProcessor}
@@ -50,18 +50,19 @@ object JwtUtil extends MdcLoggable {
   // Parameters: connectTimeout=2000ms, readTimeout=2000ms, maxContentLength=50KB
   private val sharedResourceRetriever = new DefaultResourceRetriever(2000, 2000, 50 * 1024)
 
-  // TODO: Marko_review
-  // Cache of RemoteJWKSet instances keyed by URL string.
-  // RemoteJWKSet is thread-safe and caches fetched keys internally,
-  // so reusing instances avoids redundant HTTP requests to the OIDC provider
-  // and allows validation to succeed using cached keys even if the provider
-  // is temporarily unreachable.
-  private val remoteJWKSetCache = new ConcurrentHashMap[String, RemoteJWKSet[SecurityContext]]()
+  // The key source of each JWK set URL, made once and reused, because each one caches the keys it fetched.
+  // A set is kept for 5 minutes and then fetched again. If the identity provider cannot be reached, a set fetched within the last 15 minutes is still used.
+  // A token signed with a key not in the set makes OBP-API fetch the set again. It does so at most once every 30 seconds, so forged tokens cannot flood the provider with requests.
+  private val jwkSourceCache = new ConcurrentHashMap[String, JWKSource[SecurityContext]]()
 
-  private def getOrCreateRemoteJWKSet(remoteJWKSetUrl: String): JWKSource[SecurityContext] = {
-    remoteJWKSetCache.computeIfAbsent(remoteJWKSetUrl, url => {
-      logger.debug(s"Creating new RemoteJWKSet for URL: $url")
-      new RemoteJWKSet[SecurityContext](java.net.URI.create(url).toURL, sharedResourceRetriever)
+  private def jwkSourceFor(remoteJWKSetUrl: String): JWKSource[SecurityContext] = {
+    jwkSourceCache.computeIfAbsent(remoteJWKSetUrl, url => {
+      logger.debug(s"Creating a JWK source for URL: $url")
+      JWKSourceBuilder.create[SecurityContext](java.net.URI.create(url).toURL, sharedResourceRetriever)
+        .cache(java.util.concurrent.TimeUnit.MINUTES.toMillis(5), JWKSourceBuilder.DEFAULT_CACHE_REFRESH_TIMEOUT)
+        .outageTolerant(java.util.concurrent.TimeUnit.MINUTES.toMillis(15))
+        .rateLimited(JWKSourceBuilder.DEFAULT_RATE_LIMIT_MIN_INTERVAL)
+        .build()
     })
   }
   
@@ -250,10 +251,9 @@ object JwtUtil extends MdcLoggable {
     val jwtProcessor = new DefaultJWTProcessor[SecurityContext]
 
     // The public RSA keys to validate the signatures will be sourced from the
-    // OAuth 2.0 server's JWK set, published at a well-known URL. The RemoteJWKSet
-    // object caches the retrieved keys to speed up subsequent look-ups and can
-    // also gracefully handle key-rollover
-    val keySource: JWKSource[SecurityContext] = getOrCreateRemoteJWKSet(remoteJWKSetUrl)
+    // OAuth 2.0 server's JWK set, published at a well-known URL. The key source
+    // caches the keys it fetched, and fetches the set again when a token names a new key.
+    val keySource: JWKSource[SecurityContext] = jwkSourceFor(remoteJWKSetUrl)
 
     // The JWS algorithm of the access tokens
     val jwsAlg: JWSAlgorithm = getAlgorithm(accessToken).getOrElse(JWSAlgorithm.RS256)
@@ -296,7 +296,7 @@ object JwtUtil extends MdcLoggable {
     val aud = getAudience(idToken).headOption.getOrElse("")
     val clientID: ClientID = new ClientID(aud)
     val jwsAlg: JWSAlgorithm = getAlgorithm(idToken).getOrElse(JWSAlgorithm.RS256)
-    val jwkSetSource = getOrCreateRemoteJWKSet(remoteJWKSetUrl)
+    val jwkSetSource = jwkSourceFor(remoteJWKSetUrl)
 
     // Create validator for signed ID tokens using the cached JWK source
     val keySelector = new JWSVerificationKeySelector[SecurityContext](jwsAlg, jwkSetSource)
