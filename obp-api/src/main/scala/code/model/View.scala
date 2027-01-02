@@ -60,7 +60,7 @@ case class ViewExtended(val view: View) extends MdcLoggable {
     }
 
   def moderateTransaction(transaction : Transaction): Box[ModeratedTransaction] = {
-    moderateTransactionUsingModeratedAccount(transaction, moderateAccountLegacy(transaction.thisAccount))
+    moderateTransactionUsingModeratedAccount(transaction, moderateAccountOfItsBank(transaction.thisAccount, None))
   }
 
   // In the future we can add a method here to allow someone to show only transactions over a certain limit
@@ -335,8 +335,7 @@ case class ViewExtended(val view: View) extends MdcLoggable {
   }
 
   /**
-   * this is the new function to replace the @moderateAccountLegacy, we will get the bank object from parameter,
-   * no need to call the Connector.connector.vend.getBankLegacy several times.
+   * Moderates an account, reading the bank's name, national identifier and routing from the given Bank, so the bank is not looked up again.
    */
   def moderateAccount(bank: Bank, bankAccount: BankAccount) : Box[ModeratedBankAccount] = {
     val viewPermissions = getViewPermissions
@@ -391,55 +390,14 @@ case class ViewExtended(val view: View) extends MdcLoggable {
 
 
 
-  @deprecated("This have the performance issue, call `Connector.connector.vend.getBankLegacy` four times in the backend. use @moderateAccount instead ","08-01-2020")
-  def moderateAccountLegacy(bankAccount: BankAccount) : Box[ModeratedBankAccount] = {
-    val viewPermissions = getViewPermissions
-
-    if(viewPermissions.exists(_ == CAN_SEE_TRANSACTION_THIS_BANK_ACCOUNT))
-    {
-      val owners : Set[User] = if(viewPermissions.exists(_ == CAN_SEE_BANK_ACCOUNT_OWNERS)) bankAccount.userOwners else Set()
-      val balance = if(viewPermissions.exists(_ == CAN_SEE_BANK_ACCOUNT_BALANCE) && bankAccount.balance !=null) bankAccount.balance.toString else ""
-      val accountType = if(viewPermissions.exists(_ == CAN_SEE_BANK_ACCOUNT_TYPE)) Some(bankAccount.accountType) else None
-      val currency = if(viewPermissions.exists(_ == CAN_SEE_BANK_ACCOUNT_CURRENCY)) Some(bankAccount.currency) else None
-      val label = if(viewPermissions.exists(_ == CAN_SEE_BANK_ACCOUNT_LABEL)) Some(bankAccount.label) else None
-      val nationalIdentifier = if(viewPermissions.exists(_ == CAN_SEE_BANK_ACCOUNT_NATIONAL_IDENTIFIER)) Some(bankAccount.nationalIdentifier) else None
-      val iban = if(viewPermissions.exists(_ == CAN_SEE_BANK_ACCOUNT_IBAN)) bankAccount.accountRoutings.find(_.scheme == AccountRoutingScheme.IBAN.toString).map(_.address) else None
-      val number = if(viewPermissions.exists(_ == CAN_SEE_BANK_ACCOUNT_NUMBER)) Some(bankAccount.number) else None
-      val bankName = if(viewPermissions.exists(_ == CAN_SEE_BANK_ACCOUNT_BANK_NAME)) Some(bankAccount.bankName) else None
-      val bankId = bankAccount.bankId
-      //From V300, use scheme and address stuff...
-      val bankRoutingScheme = if(viewPermissions.exists(_ == CAN_SEE_BANK_ROUTING_SCHEME)) Some(bankAccount.bankRoutingScheme) else None
-      val bankRoutingAddress = if(viewPermissions.exists(_ == CAN_SEE_BANK_ROUTING_ADDRESS)) Some(bankAccount.bankRoutingAddress) else None
-      val accountRoutingScheme = if(viewPermissions.exists(_ == CAN_SEE_BANK_ACCOUNT_ROUTING_SCHEME)) bankAccount.accountRoutings.headOption.map(_.scheme) else None
-      val accountRoutingAddress = if(viewPermissions.exists(_ == CAN_SEE_BANK_ACCOUNT_ROUTING_ADDRESS)) bankAccount.accountRoutings.headOption.map(_.address) else None
-      val accountRoutings = if(viewPermissions.exists(_ == CAN_SEE_BANK_ACCOUNT_ROUTING_SCHEME) && viewPermissions.exists(_ == CAN_SEE_BANK_ACCOUNT_ROUTING_ADDRESS)) bankAccount.accountRoutings else Nil
-      val accountRules = if(viewPermissions.exists(_ == CAN_SEE_BANK_ACCOUNT_CREDIT_LIMIT)) bankAccount.accountRules else Nil
-
-      Some(
-        new ModeratedBankAccount(
-          accountId = bankAccount.accountId,
-          owners = Some(owners),
-          accountType = accountType,
-          balance = balance,
-          currency = currency,
-          label = label,
-          nationalIdentifier = nationalIdentifier,
-          iban = iban,
-          number = number,
-          bankName = bankName,
-          bankId = bankId,
-          bankRoutingScheme = bankRoutingScheme,
-          bankRoutingAddress = bankRoutingAddress,
-          accountRoutingScheme = accountRoutingScheme,
-          accountRoutingAddress = accountRoutingAddress,
-          accountRoutings = accountRoutings,
-          accountRules = accountRules
-        )
-      )
+  /**
+   * Moderates an account when the caller has no Bank to hand: the bank is looked up once, and its name, national identifier and routing come from it.
+   */
+  def moderateAccountOfItsBank(bankAccount: BankAccount, callContext: Option[code.api.util.CallContext]): Box[ModeratedBankAccount] =
+    code.bankconnectors.Connector.connector.vend.getBankLegacy(bankAccount.bankId, callContext).map(_._1) match {
+      case Full(bank) => moderateAccount(bank, bankAccount)
+      case _ => Failure(s"${ErrorMessages.BankNotFound} Current BANK_ID = ${bankAccount.bankId.value}")
     }
-    else
-      Failure(s"${ErrorMessages.ViewDoesNotPermitAccess} You need the `${(CAN_SEE_TRANSACTION_THIS_BANK_ACCOUNT)}` permission on the view(${view.viewId.value})")
-  }
 
   def moderateAccountCore(bankAccount: BankAccount) : Box[ModeratedBankAccountCore] = {
     val viewPermissions = getViewPermissions

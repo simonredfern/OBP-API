@@ -383,7 +383,7 @@ case class BankAccountExtended(val bankAccount: BankAccount) extends MdcLoggable
     APIUtil.hasAccountAccess(view, bankIdAccountId, user, callContext) match {
       case Full(true) =>
         //implicit conversion from option to box
-        view.moderateAccountLegacy(bankAccount)
+        view.moderateAccountOfItsBank(bankAccount, callContext)
       case f@Failure(_, _, _) => f
       case _ => viewNotAllowed(view)
     }
