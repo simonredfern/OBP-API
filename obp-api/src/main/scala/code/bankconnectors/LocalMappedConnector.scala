@@ -2506,6 +2506,8 @@ object LocalMappedConnector extends Connector with MdcLoggable {
           Helper.convertToSmallestCurrencyUnits(amount, currency)
         ) ?~! UpdateBankAccountException
 
+        // The bank of the other account, read once for its name, national identifier and routing. Each is empty if the bank is not found.
+        toBank = getBankLegacy(toAccount.bankId, callContext).map(_._1)
         mappedTransaction <- tryo(MappedTransaction.insert(
           bank = fromAccount.bankId.value,
           account = fromAccount.accountId.value,
@@ -2520,14 +2522,14 @@ object LocalMappedConnector extends Connector with MdcLoggable {
           counterpartyAccountHolder = toAccount.accountHolder,
           counterpartyAccountNumber = toAccount.number,
           counterpartyAccountKind = toAccount.accountType,
-          counterpartyBankName = toAccount.bankName,
+          counterpartyBankName = toBank.map(_.fullName).getOrElse(""),
           counterpartyIban = toAccount.accountRoutings.find(_.scheme == AccountRoutingScheme.IBAN.toString).map(_.address).getOrElse(""),
-          counterpartyNationalId = toAccount.nationalIdentifier,
+          counterpartyNationalId = toBank.map(_.nationalIdentifier).getOrElse(""),
           //New data: real counterparty (toCounterparty: CounterpartyTrait)
           cpOtherAccountRoutingScheme = toAccount.accountRoutings.headOption.map(_.scheme).getOrElse(""),
           cpOtherAccountRoutingAddress = toAccount.accountRoutings.headOption.map(_.address).getOrElse(""),
-          cpOtherBankRoutingScheme = toAccount.bankRoutingScheme,
-          cpOtherBankRoutingAddress = toAccount.bankRoutingAddress,
+          cpOtherBankRoutingScheme = toBank.map(_.bankRoutingScheme).getOrElse(""),
+          cpOtherBankRoutingAddress = toBank.map(_.bankRoutingAddress).getOrElse(""),
           chargePolicy = chargePolicy)) ?~! s"$CreateTransactionsException, exception happened when create new mappedTransaction"
       } yield {
         mappedTransaction.theTransactionId

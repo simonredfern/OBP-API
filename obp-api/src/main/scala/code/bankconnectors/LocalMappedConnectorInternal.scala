@@ -844,6 +844,8 @@ object LocalMappedConnectorInternal extends MdcLoggable {
         Helper.convertToSmallestCurrencyUnits(amount, currency)
       ) ?~! UpdateBankAccountException
 
+      // The bank of the other account, read once for its name, national identifier and routing. Each is empty if the bank is not found.
+      toBank = Connector.connector.vend.getBankLegacy(toAccount.bankId, None).map(_._1)
       mappedTransaction <- tryo(MappedTransaction.insert(
         //No matter which type (SANDBOX_TAN,SEPA,FREE_FORM,COUNTERPARTYE), always filled the following nine fields.
         bank = fromAccount.bankId.value,
@@ -859,14 +861,14 @@ object LocalMappedConnectorInternal extends MdcLoggable {
         counterpartyAccountHolder = toAccount.accountHolder,
         counterpartyAccountNumber = toAccount.number,
         counterpartyAccountKind = toAccount.accountType,
-        counterpartyBankName = toAccount.bankName,
+        counterpartyBankName = toBank.map(_.fullName).getOrElse(""),
         counterpartyIban = toAccount.accountRoutings.find(_.scheme == AccountRoutingScheme.IBAN.toString).map(_.address).getOrElse(""),
-        counterpartyNationalId = toAccount.nationalIdentifier,
+        counterpartyNationalId = toBank.map(_.nationalIdentifier).getOrElse(""),
         //New data: real counterparty (toCounterparty: CounterpartyTrait)
         cpOtherAccountRoutingScheme = toAccount.accountRoutings.headOption.map(_.scheme).getOrElse(""),
         cpOtherAccountRoutingAddress = toAccount.accountRoutings.headOption.map(_.address).getOrElse(""),
-        cpOtherBankRoutingScheme = toAccount.bankRoutingScheme,
-        cpOtherBankRoutingAddress = toAccount.bankRoutingAddress,
+        cpOtherBankRoutingScheme = toBank.map(_.bankRoutingScheme).getOrElse(""),
+        cpOtherBankRoutingAddress = toBank.map(_.bankRoutingAddress).getOrElse(""),
         chargePolicy = chargePolicy,
         status = com.openbankproject.commons.model.enums.TransactionRequestStatus.COMPLETED.toString)) ?~! s"$CreateTransactionsException, exception happened when create new mappedTransaction"
     } yield {
@@ -1151,7 +1153,7 @@ object LocalMappedConnectorInternal extends MdcLoggable {
               val originalScheme = transaction.otherAccount.otherAccountRoutingScheme.trim.toUpperCase
               val originalAddress = transaction.otherAccount.otherAccountRoutingAddress.map(_.trim).getOrElse("")
               val originalBank = transaction.otherAccount.otherBankRoutingAddress.map(_.trim).getOrElse("")
-              val otherPartyBank = otherParty.bankRoutingAddress.trim
+              val otherPartyBank = Connector.connector.vend.getBankLegacy(otherParty.bankId, callContext).map(_._1.bankRoutingAddress).getOrElse("").trim
               val sameAccountRouting = originalAddress.nonEmpty && otherParty.accountRoutings.exists(routing =>
                 routing.scheme.trim.toUpperCase == originalScheme && routing.address.trim == originalAddress)
               val sameBank =

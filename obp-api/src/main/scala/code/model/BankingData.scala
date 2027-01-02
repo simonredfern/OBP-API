@@ -132,23 +132,6 @@ case class BankAccountExtended(val bankAccount: BankAccount) extends MdcLoggable
 
   private val accountId = bankAccount.accountId
 
-  //TODO: remove?
-  @deprecated("This is not useful anymore, better remove it. ","08-01-2020")
-  final def bankName : String =
-    Connector.connector.vend.getBankLegacy(bankId, None).map(_._1).map(_.fullName).getOrElse("")
-  //TODO: remove?
-  @deprecated("This is not useful anymore, better remove it.","08-01-2020")
-  final def nationalIdentifier : String =
-    Connector.connector.vend.getBankLegacy(bankId, None).map(_._1).map(_.nationalIdentifier).getOrElse("")
-
-  //From V300, used scheme, address
-  @deprecated("This should be read from bank object, not call it from here. ","08-01-2020")
-  final def bankRoutingScheme : String =
-    Connector.connector.vend.getBankLegacy(bankId, None).map(_._1).map(_.bankRoutingScheme).getOrElse("")
-  @deprecated("This should be read from bank object, not call it from here. ","08-01-2020")
-  final def bankRoutingAddress : String =
-    Connector.connector.vend.getBankLegacy(bankId, None).map(_._1).map(_.bankRoutingAddress).getOrElse("")
-
   /**
     * Note: There are two types of account-owners in OBP: the OBP users and the customers(in a real bank, these should from Main Frame)
     *

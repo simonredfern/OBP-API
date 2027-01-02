@@ -164,6 +164,9 @@ object MappedTransactionRequestProvider extends TransactionRequestProvider with 
       callContext.flatMap(cc => cc.consentCreator.or(cc.consenter).toOption).map(_.userId).filter(_.nonEmpty)
         .orElse(transactionRequestAttribution.map(_.onBehalfOfUserId))
 
+    // The bank of the account paid, read once for its routing. Its scheme and address are empty if the bank is not found.
+    val toBank = code.bankconnectors.Connector.connector.vend.getBankLegacy(toAccount.bankId, callContext).map(_._1)
+
     // Note: We don't save transaction_ids, status and challenge here.
     val mappedTransactionRequest = MappedTransactionRequest.insert(MappedTransactionRequest.empty.copy(
 
@@ -192,10 +195,9 @@ object MappedTransactionRequestProvider extends TransactionRequestProvider with 
       otherAccountRoutingScheme = toAccountRouting.map(_.scheme).getOrElse(""),
       otherAccountRoutingAddress = toAccountRouting.map(_.address).getOrElse(""),
       otherBankRoutingScheme = toAccount.attributes.flatMap(_.find(_.name == "BANK_ROUTING_SCHEME")
-        .map(_.value)).getOrElse(toAccount.bankRoutingScheme),
-      // NOTE: falls back to the routing SCHEME, not the address. Preserved verbatim.
+        .map(_.value)).getOrElse(toBank.map(_.bankRoutingScheme).getOrElse("")),
       otherBankRoutingAddress = toAccount.attributes.flatMap(_.find(_.name == "BANK_ROUTING_ADDRESS")
-        .map(_.value)).getOrElse(toAccount.bankRoutingScheme),
+        .map(_.value)).getOrElse(toBank.map(_.bankRoutingAddress).getOrElse("")),
       // We need transfer CounterpartyTrait to BankAccount, so We lost some data. can not fill
       // thisBankId, thisAccountId, thisViewId or isBeneficiary.
       counterpartyId = counterpartyIdOption.getOrElse(null),
