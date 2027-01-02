@@ -10,7 +10,7 @@ import code.util.Helper
 import org.slf4j.LoggerFactory
 
 import java.util.concurrent.{CopyOnWriteArrayList, TimeUnit}
-import scala.collection.JavaConverters._
+import scala.jdk.CollectionConverters._
 
 /**
  * Budget tests: make real HTTP requests and check what they cost (generator runs, cache hits,

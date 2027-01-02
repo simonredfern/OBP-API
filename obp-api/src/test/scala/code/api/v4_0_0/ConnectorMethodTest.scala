@@ -155,7 +155,7 @@ class ConnectorMethodTest extends V400ServerSetup {
       Then(s"we test the $ApiEndpoint4")
       val requestUpdate = (v4_0_0_Request / "management" / "connector-methods" / {connectorMethod.connectorMethodId.getOrElse("")}).PUT <@ (user1)
 
-     val postConnectorMethodMethodBody = SwaggerDefinitionsJSON.jsonJsConnectorMethodMethodBody
+      val postConnectorMethodMethodBody = SwaggerDefinitionsJSON.jsonJsConnectorMethodMethodBody
 
       val responseUpdate = makePutRequest(requestUpdate,write(postConnectorMethodMethodBody))
       Then("We should get a 200")
@@ -297,7 +297,7 @@ class ConnectorMethodTest extends V400ServerSetup {
       val result = Await.result(future, Duration.apply(10, TimeUnit.SECONDS))
 
       result shouldBe a[Full[(Bank, Option[CallContext])]]
-      val Full((bank, _)) = result
+      val (bank, _) = result.openOrThrowException("expected the connector method to return a bank")
 
       bank.bankId.value shouldBe "Hello_bank_id"
       bank.shortName shouldBe "shortName:Hello_bank_id"

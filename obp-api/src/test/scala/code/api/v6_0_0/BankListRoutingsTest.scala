@@ -69,14 +69,14 @@ class BankListRoutingsTest extends V600ServerSetup {
       BankRoutingJson("BIC", newBicAddress()),
       BankRoutingJson("BLZ", randomString(8)))))
 
-  feature("Bank routings in a list of banks") {
+  Feature("Bank routings in a list of banks") {
 
-    scenario("the BIC addresses made for the banks of these tests are all different", BankListRoutings) {
+    Scenario("the BIC addresses made for the banks of these tests are all different", BankListRoutings) {
       val addresses = (1 to 2000).toList.map(_ => newBicAddress())
       addresses.distinct.size should equal(addresses.size)
     }
 
-    scenario("each bank in the list shows the same routings as Get Bank shows for it", BankListRoutings) {
+    Scenario("each bank in the list shows the same routings as Get Bank shows for it", BankListRoutings) {
       val banks = someBanks()
       val listed = JSONFactory600.createBanksJsonV600(banks.map(_ -> Nil)).banks
       listed.map(_.bank_id) should equal(banks.map(_.bankId.value))
@@ -85,7 +85,7 @@ class BankListRoutingsTest extends V600ServerSetup {
       listed(1).bank_routings.map(_.scheme) should equal(List("OBP", "BIC", "BLZ"))
     }
 
-    scenario("a long list of bank ids is read in groups and gives every stored bank its routings", BankListRoutings) {
+    Scenario("a long list of bank ids is read in groups and gives every stored bank its routings", BankListRoutings) {
       val stored = someBanks().tail.map(_.bankId.value)
       val unknown = (1 to 2500).toList.map(n => s"bank-list-routings-unknown-$n")
       // Stored banks in the first, a middle and the last group of ids.
@@ -93,12 +93,12 @@ class BankListRoutingsTest extends V600ServerSetup {
       BankRouting.routingsOfBanks(ids) should equal(stored.map(id => id -> BankRouting.routingsOf(id)).toMap)
     }
 
-    scenario("Get Banks shows the routings of each bank", BankListRoutings) {
+    Scenario("Get Banks shows the routings of each bank", BankListRoutings) {
       val banks = someBanks()
       val response = makeGetRequest((v6_0_0_Request / "banks").GET)
       response.code should equal(200)
       val shown = (response.body \ "banks").children
-        .map(b => ((b \ "bank_id").extractAs[String], (b \ "bank_routings").extract[List[BankRoutingJsonV121]]))
+        .map(b => ((b \ "bank_id").extractAs[String], (b \ "bank_routings").extractListAs[BankRoutingJsonV121]))
         .toMap
       banks.foreach { bank =>
         shown.get(bank.bankId.value) should equal(Some(JSONFactory600.createBankJsonV600(bank).bank_routings))

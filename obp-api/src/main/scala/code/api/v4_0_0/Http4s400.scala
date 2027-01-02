@@ -9839,7 +9839,7 @@ object Http4s400 {
             authTypes <- NewStyle.function.tryons(
               s"$AuthenticationTypeNameIllegal Allowed Authentication Type names: ${allowedAuthTypes.mkString("[", ", ", "]")}",
               400, Some(cc)) {
-              com.openbankproject.commons.util.JsonAliases.parse(rawBody).extract[List[AuthenticationType]]
+              com.openbankproject.commons.util.JsonAliases.parse(rawBody).extractListAs[AuthenticationType]
             }
             (isExists, callContext) <- NewStyle.function.isAuthenticationTypeValidationExists(operationId, Some(cc))
             _ <- code.util.Helper.booleanToFuture(OperationIdExistsError, cc = callContext) { !isExists }
@@ -9857,7 +9857,7 @@ object Http4s400 {
             authTypes <- NewStyle.function.tryons(
               s"$AuthenticationTypeNameIllegal Allowed AuthenticationType names: ${allowedAuthTypes.mkString("[", ", ", "]")}",
               400, Some(cc)) {
-              com.openbankproject.commons.util.JsonAliases.parse(rawBody).extract[List[AuthenticationType]]
+              com.openbankproject.commons.util.JsonAliases.parse(rawBody).extractListAs[AuthenticationType]
             }
             (isExists, callContext) <- NewStyle.function.isAuthenticationTypeValidationExists(operationId, Some(cc))
             _ <- code.util.Helper.booleanToFuture(AuthenticationTypeValidationNotFound, cc = callContext) { isExists }

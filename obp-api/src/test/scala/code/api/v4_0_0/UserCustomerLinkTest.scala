@@ -244,8 +244,8 @@ class UserCustomerLinkTest extends V400ServerSetup {
     }
   }
 
-  feature(s"test $ApiEndpoint3 version $VersionOfApi - Only customers of the bank in the path") {
-    scenario("Bank 2's customer is looked up through bank 1", ApiEndpoint3, VersionOfApi) {
+  Feature(s"test $ApiEndpoint3 version $VersionOfApi - Only customers of the bank in the path") {
+    Scenario("Bank 2's customer is looked up through bank 1", ApiEndpoint3, VersionOfApi) {
       val customerAtBank2 = createAndGetCustomerIdViaEndpoint(testBankId2.value, resourceUser1.userId)
       UserCustomerLink.userCustomerLink.vend.getOCreateUserCustomerLink(resourceUser2.userId, customerAtBank2, new Date(), true)
       Entitlement.entitlement.vend.addEntitlement(testBankId1.value, resourceUser1.userId, CanGetUserCustomerLink.toString())

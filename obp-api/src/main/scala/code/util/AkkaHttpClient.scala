@@ -31,7 +31,6 @@ package code.util
 import org.apache.pekko.http.scaladsl.Http
 import org.apache.pekko.http.scaladsl.model._
 import org.apache.pekko.http.scaladsl.settings.ConnectionPoolSettings
-import org.apache.pekko.stream.ActorMaterializer
 import code.actorsystem.ObpLookupSystem
 import code.api.util.{APIUtil, CustomJsonFormats}
 import code.util.Helper.MdcLoggable
@@ -72,7 +71,7 @@ object AkkaHttpClient extends MdcLoggable with CustomJsonFormats {
 
 
   implicit lazy val system: org.apache.pekko.actor.ActorSystem = ObpLookupSystem.obpLookupSystem
-  implicit val materializer: org.apache.pekko.stream.ActorMaterializer = ActorMaterializer()
+  implicit val materializer: org.apache.pekko.stream.Materializer = org.apache.pekko.stream.Materializer(system)
   // needed for the future flatMap/onComplete in the end
   implicit val executionContext: scala.concurrent.ExecutionContext = ExecutionContext.wrapExecutionContext(system.dispatcher)
 

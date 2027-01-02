@@ -54,16 +54,16 @@ class DefaultLocaleTest extends AnyFeatureSpec with Matchers with PropsReset {
 
     Scenario("it accepts an underscore and a hyphen, and follows a change of the prop", DefaultLocale) {
       setPropsValues("default_locale" -> "es_ES")
-      I18NUtil.getDefaultLocale() should equal(new Locale("es", "ES"))
+      I18NUtil.getDefaultLocale() should equal(Locale.of("es", "ES"))
       setPropsValues("default_locale" -> "zh-CN")
-      I18NUtil.getDefaultLocale() should equal(new Locale("zh", "CN"))
+      I18NUtil.getDefaultLocale() should equal(Locale.of("zh", "CN"))
       setPropsValues("default_locale" -> "en_GB")
       I18NUtil.getDefaultLocale() should equal(Locale.UK)
     }
 
     Scenario("a locale that Java does not know is still returned", DefaultLocale) {
       setPropsValues("default_locale" -> "notalocale")
-      I18NUtil.getDefaultLocale() should equal(new Locale("notalocale"))
+      I18NUtil.getDefaultLocale() should equal(Locale.of("notalocale"))
     }
   }
 

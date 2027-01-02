@@ -301,7 +301,7 @@ class DynamicEntityAuditChainsTest extends V600ServerSetup {
       entries.foreach { entry =>
         (entry \ "hash").extractAs[String] should equal(hashFromJson(chainId, entry))
       }
-      entries.sliding(2).foreach { case List(before, after) =>
+      entries.zip(entries.tail).foreach { case (before, after) =>
         (after \ "previous_hash").extractAs[String] should equal((before \ "hash").extractAs[String])
       }
 

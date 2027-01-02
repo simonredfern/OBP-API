@@ -150,7 +150,7 @@ class DynamicEntityDefinitionTest extends ServerSetupWithTestData {
         grant(SYS, canGetDynamicEntityDefinitions)
         val listed = makeGetRequest(definitionsAt(SYS).GET <@ (user1))
         listed.code should equal(200)
-        val entry = (listed.body \ "dynamic_entities").extract[List[JObject]]
+        val entry = (listed.body \ "dynamic_entities").extractListAs[JObject]
           .find(e => (e \ "entity_name").extractAs[String] == entityName)
           .getOrElse(fail(s"$entityName should be listed at SYS"))
         Then("the entry names the system space and counts the record stored at SYS")
@@ -189,7 +189,7 @@ class DynamicEntityDefinitionTest extends ServerSetupWithTestData {
 
       Then("the cascade delete removed it")
       val afterwards = makeGetRequest(definitionsAt(SYS).GET <@ (user1))
-      (afterwards.body \ "dynamic_entities").extract[List[JObject]]
+      (afterwards.body \ "dynamic_entities").extractListAs[JObject]
         .map(e => (e \ "entity_name").extractAs[String]) should not contain entityName
     }
 
@@ -230,7 +230,7 @@ class DynamicEntityDefinitionTest extends ServerSetupWithTestData {
           val listed = makeGetRequest(definitionsAt(SYS).GET <@ (application2))
           Then("the Scope is enough")
           listed.code should equal(200)
-          (listed.body \ "dynamic_entities").extract[List[JObject]]
+          (listed.body \ "dynamic_entities").extractListAs[JObject]
             .map(e => (e \ "entity_name").extractAs[String]) should contain(entityName)
 
           When("testConsumer2 updates the definition as itself")
@@ -289,7 +289,7 @@ class DynamicEntityDefinitionTest extends ServerSetupWithTestData {
         val listed = makeGetRequest((dataAt(SYS) / entityName).GET <@ (user1))
         listed.code should equal(200)
         Then("each item is the record under the entity's name, with its metadata beside it")
-        val item = (listed.body \ s"${entityName}_list").extract[List[JObject]]
+        val item = (listed.body \ s"${entityName}_list").extractListAs[JObject]
           .find(o => (o \ entityName \ s"${entityName}_id").extractAs[String] == recordId)
           .getOrElse(fail(s"record $recordId was not listed"))
         (metadataOf(item, "created") \ "user_id").extractAs[String] should equal(resourceUser1.userId)
@@ -329,7 +329,7 @@ class DynamicEntityDefinitionTest extends ServerSetupWithTestData {
 
         val publicList = makeGetRequest((dataAt(SYS) / "public" / entityName).GET)
         publicList.code should equal(200)
-        val items = (publicList.body \ s"${entityName}_list").extract[List[JObject]]
+        val items = (publicList.body \ s"${entityName}_list").extractListAs[JObject]
         items should not be empty
         all(items.map(item => metadataOf(item, "created") \ "user_id")) should equal(JNothing)
       } finally cascadeDelete(SYS, dynamicEntityId)
@@ -349,7 +349,7 @@ class DynamicEntityDefinitionTest extends ServerSetupWithTestData {
 
         val listed = makeGetRequest((dynamicEntityData / entityName).GET <@ (user1))
         listed.code should equal(200)
-        (listed.body \ s"${entityName}_list").extract[List[JObject]].map(o => (o \ s"${entityName}_id").extractAs[String]) should contain(recordId)
+        (listed.body \ s"${entityName}_list").extractListAs[JObject].map(o => (o \ s"${entityName}_id").extractAs[String]) should contain(recordId)
       } finally cascadeDelete(SYS, dynamicEntityId)
     }
 
@@ -391,7 +391,7 @@ class DynamicEntityDefinitionTest extends ServerSetupWithTestData {
   /** The names of the listed records, under the snake_case keys a list response uses for a backup's name. */
   private def namesIn(response: code.setup.APIResponse, entityName: String): List[String] = {
     val single = net.liftweb.util.StringHelpers.snakify(entityName)
-    (response.body \ s"${single}_list").extract[List[JObject]].map(o => (o \ single \ "name").extractAs[String])
+    (response.body \ s"${single}_list").extractListAs[JObject].map(o => (o \ single \ "name").extractAs[String])
   }
 
   private def idOf(response: code.setup.APIResponse, entityName: String): String =
@@ -413,7 +413,7 @@ class DynamicEntityDefinitionTest extends ServerSetupWithTestData {
         val listed = makeGetRequest((dataAt(SYS) / entityName).GET <@ (user1))
         listed.code should equal(200)
         (listed.body \ "bank_id").extractAs[String] should equal(SYS)
-        (listed.body \ s"${entityName}_list").extract[List[JObject]].map(o => (o \ entityName \ s"${entityName}_id").extractAs[String]) should contain(recordId)
+        (listed.body \ s"${entityName}_list").extractListAs[JObject].map(o => (o \ entityName \ s"${entityName}_id").extractAs[String]) should contain(recordId)
 
         val one = makeGetRequest((dataAt(SYS) / entityName / recordId).GET <@ (user1))
         one.code should equal(200)
@@ -447,7 +447,7 @@ class DynamicEntityDefinitionTest extends ServerSetupWithTestData {
         (personal.body \ "bank_id").extractAs[String] should equal(SYS)
         val myList = makeGetRequest((dataAt(SYS) / "my" / entityName).GET <@ (user1))
         myList.code should equal(200)
-        (myList.body \ s"${entityName}_list").extract[List[JObject]].map(o => (o \ entityName \ s"${entityName}_id").extractAs[String]) should contain(idOf(personal, entityName))
+        (myList.body \ s"${entityName}_list").extractListAs[JObject].map(o => (o \ entityName \ s"${entityName}_id").extractAs[String]) should contain(idOf(personal, entityName))
         makeDeleteRequest((dataAt(SYS) / "my" / entityName / idOf(personal, entityName)).DELETE <@ (user1)).code should equal(200)
 
         Then("the record can be deleted at SYS")
@@ -463,7 +463,7 @@ class DynamicEntityDefinitionTest extends ServerSetupWithTestData {
         write(flaggedDefinition(entityName, "has_public_access" -> true)))
       created.code should equal(201)
       try {
-        val hrefs = (created.body \ "_links" \ "related").extract[List[JObject]].map(l => (l \ "href").extractAs[String])
+        val hrefs = (created.body \ "_links" \ "related").extractListAs[JObject].map(l => (l \ "href").extractAs[String])
         hrefs should not be empty
         all(hrefs) should startWith(s"/obp/v7.0.0/banks/$SYS/dynamic-entities/")
       } finally cascadeDelete(SYS, (created.body \ "dynamic_entity_id").extractAs[String])

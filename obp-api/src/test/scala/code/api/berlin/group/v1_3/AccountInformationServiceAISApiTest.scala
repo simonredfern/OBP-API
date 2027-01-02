@@ -247,7 +247,7 @@ class AccountInformationServiceAISApiTest extends BerlinGroupConsentFixtures {
 
         And("the account the connector added is named in a warning, so an account that goes missing can be traced")
         org.scalatest.concurrent.Eventually.eventually(org.scalatest.concurrent.Eventually.timeout(5.seconds)) {
-          import scala.collection.JavaConverters._
+          import scala.jdk.CollectionConverters._
           warnings.list.asScala.exists(event =>
             event.getLevel == ch.qos.logback.classic.Level.WARN && event.getFormattedMessage.contains(unreadable.value)) shouldBe true
         }

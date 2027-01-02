@@ -322,7 +322,7 @@ class Http4sServerIntegrationTest extends ServerSetup with DefaultUsers with Ser
 
       And("That product should list its tags")
       val listed = (parse(body) \ "products").children.find(p => (p \ "product_code").extractAs[String] == productCode)
-      listed.map(p => (p \ "tags").extract[List[String]]) should equal(Some(List("green", "savings")))
+      listed.map(p => (p \ "tags").extractListAs[String]) should equal(Some(List("green", "savings")))
     }
 
     // public products show their tags to callers who are not logged in

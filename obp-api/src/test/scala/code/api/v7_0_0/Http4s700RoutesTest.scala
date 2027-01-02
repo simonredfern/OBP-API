@@ -738,7 +738,7 @@ class Http4s700RoutesTest extends ServerSetupWithTestData {
     val createMarketOrderPath =
       s"/obp/v7.0.0/banks/${testBankId1.value}/accounts/${testAccountId0.value}/views/$SYSTEM_OWNER_VIEW_ID/market/orders"
 
-    scenario("Refuse to create an order settled on an account the caller has no view on (404)", Http4s700RoutesTag) {
+    Scenario("Refuse to create an order settled on an account the caller has no view on (404)", Http4s700RoutesTag) {
       val headers = Map("DirectLogin" -> s"token=${token1.value}")
       val (statusCode, json, _) = makeHttpRequestWithBody("POST", createMarketOrderPath,
         createMarketOrderBody("another-account"), headers)
@@ -746,7 +746,7 @@ class Http4s700RoutesTest extends ServerSetupWithTestData {
       messageOf(json) should include(code.api.util.ErrorMessages.BankAccountNotFound)
     }
 
-    scenario("Create an order settled on an account the caller has the view on", Http4s700RoutesTag) {
+    Scenario("Create an order settled on an account the caller has the view on", Http4s700RoutesTag) {
       val headers = Map("DirectLogin" -> s"token=${token1.value}")
       val (statusCode, json, _) = makeHttpRequestWithBody("POST", createMarketOrderPath,
         createMarketOrderBody(testAccountId0.value), headers)
@@ -806,7 +806,7 @@ class Http4s700RoutesTest extends ServerSetupWithTestData {
     def marketMatchBody(orderId: String, counterOrderId: String): String =
       s"""{"order_id": "$orderId", "counter_order_id": "$counterOrderId", "amount": "5.0", "price": "25.0"}"""
 
-    scenario("Refuse to match an order of another account (404 OrderNotFound)", Http4s700RoutesTag) {
+    Scenario("Refuse to match an order of another account (404 OrderNotFound)", Http4s700RoutesTag) {
       val orderId = createTestMarketOrder(settlementAccountId = "another-account")
       val counterOrderId = createTestMarketOrder(settlementAccountId = "another-account", side = "SELL")
       val headers = Map("DirectLogin" -> s"token=${token1.value}")
@@ -815,7 +815,7 @@ class Http4s700RoutesTest extends ServerSetupWithTestData {
       messageOf(json) should include(code.api.util.ErrorMessages.OrderNotFound)
     }
 
-    scenario("Refuse to match an order with an unknown counter order (400 InvalidMatchParameters)", Http4s700RoutesTag) {
+    Scenario("Refuse to match an order with an unknown counter order (400 InvalidMatchParameters)", Http4s700RoutesTag) {
       val orderId = createTestMarketOrder(settlementAccountId = testAccountId0.value)
       val headers = Map("DirectLogin" -> s"token=${token1.value}")
       val (statusCode, json, _) = makeHttpRequestWithBody("POST", marketMatchPath, marketMatchBody(orderId, APIUtil.generateUUID()), headers)
@@ -823,7 +823,7 @@ class Http4s700RoutesTest extends ServerSetupWithTestData {
       messageOf(json) should include(code.api.util.ErrorMessages.InvalidMatchParameters)
     }
 
-    scenario("Match a buy order of the account in the path with a sell order", Http4s700RoutesTag) {
+    Scenario("Match a buy order of the account in the path with a sell order", Http4s700RoutesTag) {
       val orderId = createTestMarketOrder(settlementAccountId = testAccountId0.value)
       val counterOrderId = createTestMarketOrder(settlementAccountId = "another-account", side = "SELL")
       val headers = Map("DirectLogin" -> s"token=${token1.value}")

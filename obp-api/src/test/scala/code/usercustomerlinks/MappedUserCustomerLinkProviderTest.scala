@@ -34,12 +34,12 @@ import net.liftweb.common.Full
 
 class MappedUserCustomerLinkProviderTest extends ServerSetup {
 
-    val customerId1 = "5ada3287-c045-4683-a28f-492c19787460"
-    val userId1 = "0ea67c89-d51b-4b24-9fd8-3ee535c2b473"
-    val customerId2 = "551d2aaa-e5af-416e-ba82-25154d65a9cf"
-    val userId2 = "3febd61e-3551-460d-a2a0-128a8a177d19"
+  val customerId1 = "5ada3287-c045-4683-a28f-492c19787460"
+  val userId1 = "0ea67c89-d51b-4b24-9fd8-3ee535c2b473"
+  val customerId2 = "551d2aaa-e5af-416e-ba82-25154d65a9cf"
+  val userId2 = "3febd61e-3551-460d-a2a0-128a8a177d19"
 
-    def userCustomerLink(userId: String, customerId: String) = UserCustomerLink.userCustomerLink.vend.createUserCustomerLink(userId, customerId, new Date(12340000), true)
+  def userCustomerLink(userId: String, customerId: String) = UserCustomerLink.userCustomerLink.vend.createUserCustomerLink(userId, customerId, new Date(12340000), true)
 
   private def delete(): Unit = {
     UserCustomerLink.userCustomerLink.vend.bulkDeleteUserCustomerLinks()

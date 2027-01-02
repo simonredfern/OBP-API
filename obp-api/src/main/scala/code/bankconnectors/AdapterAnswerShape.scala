@@ -76,9 +76,6 @@ object AdapterAnswerShape extends MdcLoggable {
   def warn(messageName: String, deviations: List[Deviation]): Unit =
     logger.warn(s"The answer of $messageName deviates from its message: ${describe(deviations)}")
 
-  def deviations[T](answer: JValue)(implicit m: Manifest[T]): List[Deviation] =
-    deviations(answer, typeOf(m))
-
   def deviations(answer: JValue, inBound: Class[_]): List[Deviation] =
     deviations(answer, TypeOf(inBound.getName, Some(inBound), Nil))
 
@@ -96,9 +93,6 @@ object AdapterAnswerShape extends MdcLoggable {
 
   /** A type as far as it can be told: the name the signature gives, its class if that can be loaded, and its arguments. */
   private case class TypeOf(name: String, clazz: Option[Class[_]], args: List[TypeOf])
-
-  private def typeOf(m: Manifest[_]): TypeOf =
-    TypeOf(m.runtimeClass.getName, Some(m.runtimeClass), m.typeArguments.map(typeOf))
 
   private def typeOf(scalaType: ScalaPickle.ScalaType): TypeOf =
     if (scalaType.isTypeParameter) TypeOf("", None, Nil)

@@ -27,6 +27,7 @@ TESOBE (http://www.tesobe.com/)
 
 package code.opencorridorroutes
 
+import com.openbankproject.commons.util.ClassTagExtraction.*
 import code.api.util.DoobieUtil
 import doobie._
 import doobie.implicits._
@@ -188,7 +189,7 @@ object RoutingPolicies {
   private def toView(row: OpenCorridorRoutingPolicy): RoutingPolicyView =
     RoutingPolicyView(
       bankId = row.bankId,
-      approvedHubs = scala.util.Try(Serialization.read[List[ApprovedHubRouting]](row.approvedHubs)).getOrElse(Nil),
+      approvedHubs = scala.util.Try(readListAs[ApprovedHubRouting](row.approvedHubs)).getOrElse(Nil),
       excludedCountries = commaList(row.excludedCountries),
       excludedObpHosts = commaList(row.excludedObpHosts),
       updatedAt = row.updatedAt,

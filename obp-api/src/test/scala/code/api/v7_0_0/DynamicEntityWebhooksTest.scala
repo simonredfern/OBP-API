@@ -52,7 +52,7 @@ import java.net.InetSocketAddress
 import java.nio.charset.StandardCharsets
 import java.security.KeyPairGenerator
 import java.security.interfaces.{RSAPrivateKey, RSAPublicKey}
-import scala.collection.JavaConverters._
+import scala.jdk.CollectionConverters._
 import org.json4s.jvalue2extractable
 import org.json4s.jvalue2monadic
 
@@ -193,7 +193,7 @@ class DynamicEntityWebhooksTest extends V600ServerSetup {
       (created.body \ "dynamic_entity_id").extractAs[String] should equal(entityId)
       (created.body \ "entity_name").extractAs[String] should equal(s"loan_$suffix")
       (created.body \ "url").extractAs[String] should equal(url)
-      (created.body \ "events").extract[List[String]] should equal(List("CREATED", "UPDATED"))
+      (created.body \ "events").extractListAs[String] should equal(List("CREATED", "UPDATED"))
       (created.body \ "field_conditions") should equal(approvedCondition)
       (created.body \ "is_active").extractAs[Boolean] should equal(true)
       (created.body \ "deactivated_reason") should equal(JNothing)
@@ -216,7 +216,7 @@ class DynamicEntityWebhooksTest extends V600ServerSetup {
       Then("everything left out keeps its value")
       (updated.body \ "description").extractAs[String] should equal("Changed.")
       (updated.body \ "url").extractAs[String] should equal(url)
-      (updated.body \ "events").extract[List[String]] should equal(List("CREATED", "UPDATED"))
+      (updated.body \ "events").extractListAs[String] should equal(List("CREATED", "UPDATED"))
       (updated.body \ "field_conditions") should equal(approvedCondition)
 
       When("it is deleted")

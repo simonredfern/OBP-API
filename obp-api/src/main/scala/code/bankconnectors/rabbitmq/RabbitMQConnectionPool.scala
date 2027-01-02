@@ -87,7 +87,7 @@ object RabbitMQConnectionPool {
   poolConfig.setMaxTotal(5)           // Maximum number of connections
   poolConfig.setMinIdle(2)             // Minimum number of idle connections
   poolConfig.setMaxIdle(5)             // Maximum number of idle connections
-  poolConfig.setMaxWaitMillis(30000)   // Wait time for obtaining a connection
+  poolConfig.setMaxWait(java.time.Duration.ofSeconds(30))   // Wait time for obtaining a connection
 
   // Create the pool
   private val pool = new GenericObjectPool[Connection](new RabbitMQConnectionFactory(), poolConfig)

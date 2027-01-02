@@ -129,7 +129,7 @@ class WebUiPropsTest extends V310ServerSetup {
       Then("We should get a 200")
       responseGet310.code should equal(200)
       val json = responseGet310.body \ "webui_props"
-      val webUiPropssGetJson = json.extract[List[WebUiPropsCommons]]
+      val webUiPropssGetJson = json.extractListAs[WebUiPropsCommons]
 
       webUiPropssGetJson.size should be (1)
 
@@ -138,7 +138,7 @@ class WebUiPropsTest extends V310ServerSetup {
       Then("We should get a 200")
       responseGet310AddedQueryParameter.code should equal(200)
       val responseJson = responseGet310AddedQueryParameter.body \ "webui_props"
-      val responseGet310AddedQueryParameterJson = responseJson.extract[List[WebUiPropsCommons]]
+      val responseGet310AddedQueryParameterJson = responseJson.extractListAs[WebUiPropsCommons]
       responseGet310AddedQueryParameterJson.size >1 should be (true)
 
       Entitlement.entitlement.vend.addEntitlement("", resourceUser1.userId, CanDeleteWebUiProps.toString)

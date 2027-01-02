@@ -1007,7 +1007,7 @@ object SwaggerJSONFactory extends MdcLoggable {
       case seq: Seq[_] if(seq.isEmpty) => Nil
       case Some(v) => getNestedRefEntities(v, excludeTypes)
       case Full(v) => getNestedRefEntities(v, excludeTypes)
-      case coll: Coll[_] => coll.toList.flatMap(getNestedRefEntities(_, excludeTypes))
+      case coll: Coll[_] => coll.iterator.toList.flatMap(getNestedRefEntities(_, excludeTypes))
       case v if(! JavaReflectUtils.isObpObject(v) && !obj.isInstanceOf[HTTPParam]) => Nil
       case _ => {
         val constructorParamList = TypeShape.constructorParameters(obj.getClass)

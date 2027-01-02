@@ -26,6 +26,7 @@ TESOBE (http://www.tesobe.com/)
  */
 package code.api
 
+import com.openbankproject.commons.util.ClassTagExtraction.*
 import code.api.util.ErrorMessages._
 import code.api.util._
 import code.consumer.Consumers
@@ -872,7 +873,7 @@ object OAuth2Login extends MdcLoggable {
         val json = parse(jsonString.getOrElse(""))
         val openBankRoles: List[String] =
         // Sync Keycloak's roles
-          (json \ "resource_access" \ resourceAccessName \ "roles").extract[List[String]]
+          (json \ "resource_access" \ resourceAccessName \ "roles").extractListAs[String]
             .filter(role => tryo(ApiRole.valueOf(role)).isDefined) // Keep only the roles OBP-API can recognise
         val scopes = Scope.scope.vend.getScopesByConsumerId(consumerPrimaryKey.toString).getOrElse(Nil)
         val databaseState = scopes.map(_.roleName)

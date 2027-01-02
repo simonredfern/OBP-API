@@ -131,7 +131,7 @@ class AccountTest extends V500ServerSetup with DefaultUsers {
 
       Then("We should get a 200")
       responseApiEndpoint5.code should equal(200)
-      responseApiEndpoint5.body.extract[List[BasicAccountJSON]].toList.toString() contains(account.account_id) should be (true)
+      responseApiEndpoint5.body.extractListAs[BasicAccountJSON].toList.toString() contains(account.account_id) should be (true)
 
 
       // getBankAccountsBalances of v5.0.0 and below is commented out, so the balances are read through v5.1.0.

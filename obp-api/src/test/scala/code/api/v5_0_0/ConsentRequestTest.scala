@@ -284,7 +284,7 @@ class ConsentRequestTest extends V500ServerSetup with PropsReset with EnvVarOver
       code.api.util.JwtUtil.getSignedPayloadAsJson(jwt).openOrThrowException("cannot read consent JWT") should include (CanCreateEntitlementAtOneBank.toString)
     }
 
-    scenario("Only the creating consumer or the consumer it names can get a Consent Request", ApiEndpoint1, ApiEndpoint6, VersionOfApi) {
+    Scenario("Only the creating consumer or the consumer it names can get a Consent Request", ApiEndpoint1, ApiEndpoint6, VersionOfApi) {
       When("The consumer of user1 creates a Consent Request for the consumer of user3")
       val createConsentResponse = makePostRequest(createConsentRequestUrl,
         write(postConsentRequestJson.copy(consumer_id = Some(testConsumer3.consumerId))))
@@ -302,7 +302,7 @@ class ConsentRequestTest extends V500ServerSetup with PropsReset with EnvVarOver
       makeGetRequest(getUrl.GET <@ (user3)).code should equal(200)
     }
 
-    scenario("The ASPSP's own SCA front end can get a Consent Request", ApiEndpoint1, ApiEndpoint6, VersionOfApi) {
+    Scenario("The ASPSP's own SCA front end can get a Consent Request", ApiEndpoint1, ApiEndpoint6, VersionOfApi) {
       When("The consumer of user1 creates a Consent Request for the consumer of user3")
       val createConsentResponse = makePostRequest(createConsentRequestUrl,
         write(postConsentRequestJson.copy(consumer_id = Some(testConsumer3.consumerId))))

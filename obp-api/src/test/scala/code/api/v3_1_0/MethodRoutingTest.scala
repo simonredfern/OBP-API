@@ -164,7 +164,7 @@ class MethodRoutingTest extends V310ServerSetup {
       Then("We should get a 200")
       responseGet310.code should equal(200)
       val json = responseGet310.body \ "method_routings"
-      val methodRoutingsGetJson = json.extract[List[MethodRoutingCommons]]
+      val methodRoutingsGetJson = json.extractListAs[MethodRoutingCommons]
 
       methodRoutingsGetJson.size should be (1)
 
@@ -175,7 +175,7 @@ class MethodRoutingTest extends V310ServerSetup {
         Then("We should get a 200")
         responseGet310.code should equal(200)
         val json = responseGet310.body \ "method_routings"
-        val methodRoutingsGetJson = json.extract[List[MethodRoutingCommons]]
+        val methodRoutingsGetJson = json.extractListAs[MethodRoutingCommons]
 
         methodRoutingsGetJson.size should be (0)
       }
@@ -198,7 +198,7 @@ class MethodRoutingTest extends V310ServerSetup {
       val response310 = makeGetRequest(request310)
       Then("We should get a 200")
       response310.code should equal(200)
-      val defaults = (response310.body \ "method_routings").extract[List[MethodRoutingCommons]]
+      val defaults = (response310.body \ "method_routings").extractListAs[MethodRoutingCommons]
         .filter(_.methodRoutingId.contains(""))
       val names = defaults.map(_.methodName).toSet
 

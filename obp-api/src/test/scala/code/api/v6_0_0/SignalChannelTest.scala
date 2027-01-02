@@ -141,8 +141,8 @@ class SignalChannelTest extends V600ServerSetup {
       val newer = makeGetRequest(read <<? List(("after_sequence", firstSeq.toString)))
       newer.code should equal(200)
       val messages = newer.body \ "messages"
-      (messages \ "payload" \ "n").extract[List[Int]] should equal(List(2, 3))
-      val sequences = (messages \ "sequence").extract[List[Long]]
+      (messages \ "payload" \ "n").extractListAs[Int] should equal(List(2, 3))
+      val sequences = (messages \ "sequence").extractListAs[Long]
       sequences.forall(_ > firstSeq) should equal(true)
       (newer.body \ "has_more").extractAs[Boolean] should equal(false)
       // Counts describe the whole channel, not the page: three messages, all broadcasts.
@@ -152,7 +152,7 @@ class SignalChannelTest extends V600ServerSetup {
       nextAfter should equal((newer.body \ "latest_sequence").extractAs[Long])
 
       val nothingNew = makeGetRequest(read <<? List(("after_sequence", nextAfter.toString)))
-      (nothingNew.body \ "messages").extract[List[JValue]] shouldBe empty
+      (nothingNew.body \ "messages").extractListAs[JValue] shouldBe empty
       (nothingNew.body \ "next_after_sequence").extractAs[Long] should equal(nextAfter)
 
       code.api.cache.RedisMessaging.deleteChannel(channelName)
@@ -175,7 +175,7 @@ class SignalChannelTest extends V600ServerSetup {
 
       val response = makeGetRequest((v6_0_0_Request / "signal-channels").GET <@ (user1))
       response.code should equal(200)
-      val namesIn = (body: JValue) => (body \ "channels").extract[List[JValue]].map(c => (c \ "channel_name").extractAs[String])
+      val namesIn = (body: JValue) => (body \ "channels").extractListAs[JValue].map(c => (c \ "channel_name").extractAs[String])
       val names = namesIn(response.body)
       names should contain(broadcastChannel)
       names should not contain(privateChannel)

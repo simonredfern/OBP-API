@@ -27,6 +27,7 @@ TESOBE (http://www.tesobe.com/)
 
 package code.api.v4_0_0
 
+import org.scalatest.OptionValues._
 import com.openbankproject.commons.util.ClassTagExtraction.*
 import org.json4s._
 import java.time.LocalDateTime
@@ -163,21 +164,21 @@ trait V400ServerSetup extends ServerSetupWithTestData with DefaultUsers {
   }
   
   def setRateLimiting(consumerAndToken: Option[(Consumer, Token)], putJson: CallLimitPostJsonV400): APIResponse = {
-    val Some((c, _)) = consumerAndToken
+    val (c, _) = consumerAndToken.value
     val consumerId = Consumers.consumers.vend.getConsumerByConsumerKey(c.key).map(_.consumerId).getOrElse("")
     Entitlement.entitlement.vend.addEntitlement("", resourceUser1.userId, ApiRole.CanUpdateRateLimits.toString)
     val request400 = (v4_0_0_Request / "management" / "consumers" / consumerId / "consumer" / "call-limits").PUT <@(consumerAndToken)
     makePutRequest(request400, write(putJson))
   }
   def setRateLimiting2(consumerAndToken: Option[(Consumer, Token)], putJson: CallLimitPostJsonV400): APIResponse = {
-    val Some((c, _)) = consumerAndToken
+    val (c, _) = consumerAndToken.value
     val consumerId = Consumers.consumers.vend.getConsumerByConsumerKey(c.key).map(_.consumerId).getOrElse("")
     Entitlement.entitlement.vend.addEntitlement("", resourceUser2.userId, ApiRole.CanUpdateRateLimits.toString)
     val request400 = (v4_0_0_Request / "management" / "consumers" / consumerId / "consumer" / "call-limits").PUT <@ user2
     makePutRequest(request400, write(putJson))
   }
   def setRateLimitingWithoutRole(consumerAndToken: Option[(Consumer, Token)], putJson: CallLimitPostJsonV400): APIResponse = {
-    val Some((c, _)) = consumerAndToken
+    val (c, _) = consumerAndToken.value
     val consumerId = Consumers.consumers.vend.getConsumerByConsumerKey(c.key).map(_.consumerId).getOrElse("")
     val request400 = (v4_0_0_Request / "management" / "consumers" / consumerId / "consumer" / "call-limits").PUT <@(consumerAndToken)
     makePutRequest(request400, write(putJson))

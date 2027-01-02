@@ -13,6 +13,7 @@
   */
 package code.api.v6_0_0
 
+import com.openbankproject.commons.util.ClassTagExtraction.*
 import code.api.Constant
 import code.api.util.APIUtil.stringOrNull
 import code.metrics.DoobieConnectorTrace
@@ -2401,7 +2402,7 @@ object JSONFactory600 extends CustomJsonFormats with MdcLoggable {
         import org.json4s._
         import com.openbankproject.commons.util.JsonAliases._
         implicit val formats: Formats = DefaultFormats
-        com.openbankproject.commons.util.JsonAliases.parse(json).extract[List[SignatoryRequirementJsonV600]]
+        com.openbankproject.commons.util.JsonAliases.parse(json).extractListAs[SignatoryRequirementJsonV600]
       } catch {
         case _: Exception => Nil
       }

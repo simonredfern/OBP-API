@@ -145,16 +145,16 @@ class ConsumerGrantTypesTest extends V600ServerSetup {
 
         val set = makePutRequest(path.PUT <@ (user1), body("Client_Credentials"))
         set.code should equal(200)
-        (set.body \ "grant_types").extract[List[String]] should equal(List("client_credentials"))
+        (set.body \ "grant_types").extractListAs[String] should equal(List("client_credentials"))
 
         val read = makeGetRequest(path.GET <@ (user1))
         read.code should equal(200)
-        (read.body \ "oauth2_grant_types").extract[List[String]] should equal(List("client_credentials"))
+        (read.body \ "oauth2_grant_types").extractListAs[String] should equal(List("client_credentials"))
 
         val cleared = makePutRequest(path.PUT <@ (user1), body())
         cleared.code should equal(200)
-        (cleared.body \ "grant_types").extract[List[String]] should equal(Nil)
-        (cleared.body \ "oauth2_grant_types").extract[List[String]] should equal(ConsumerGrantTypes.DefaultOAuth2)
+        (cleared.body \ "grant_types").extractListAs[String] should equal(Nil)
+        (cleared.body \ "oauth2_grant_types").extractListAs[String] should equal(ConsumerGrantTypes.DefaultOAuth2)
       } finally {
         await(Consumers.consumers.vend.updateConsumerGrantTypes(testConsumer2.id, Nil))
       }

@@ -41,6 +41,7 @@ import scala.reflect.NameTransformer
 import Functions.Implicits._
 import org.json4s.{Formats, JValue}
 import org.json4s.JsonDSL._
+import com.openbankproject.commons.util.ClassTagExtraction.*
 
 // The OBPRequired annotation is in OBPRequired.java.
 
@@ -82,11 +83,11 @@ case class RequiredInfo(requiredArgs: Seq[RequiredArgs]) extends RequiredFields 
    * @param jValue
    * @param apiVersion
    * @param formats
-   * @param mf
+   * @param classTag
    * @tparam T
    * @return Right if validation passed, Left if validation fail
    */
-  def validateAndExtract[T](jValue: JValue, apiVersion: ApiVersion)(implicit formats: Formats, mf: scala.reflect.Manifest[T]): Either[List[String], T] = {
+  def validateAndExtract[T](jValue: JValue, apiVersion: ApiVersion)(implicit formats: Formats, classTag: scala.reflect.ClassTag[T]): Either[List[String], T] = {
     def isEmpty(jv: JValue) = jv == null || jv == JNothing || jv == JNull
 
     val noValuePath = scala.collection.mutable.ListBuffer[String]()
@@ -132,7 +133,7 @@ case class RequiredInfo(requiredArgs: Seq[RequiredArgs]) extends RequiredFields 
     }
 
     if(noValuePath.isEmpty) {
-      Right(jValue.extract[T])
+      Right(jValue.extractAs[T])
     } else {
       Left(noValuePath.toList)
     }

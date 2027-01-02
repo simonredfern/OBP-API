@@ -29,6 +29,7 @@ package code.api.dynamic.entity.query
 
 import com.openbankproject.commons.model.enums.DynamicEntityFieldType
 import org.json4s.jvalue2monadic
+import org.scalatest.EitherValues._
 import org.json4s.JsonAST.JObject
 import org.scalatest.flatspec.AnyFlatSpec
 import org.scalatest.matchers.should.Matchers
@@ -56,17 +57,17 @@ class QuerySpec extends AnyFlatSpec with Matchers {
   // ----- QueryParamParser -----
 
   "QueryParamParser" should "parse a scalar filter, sort and pagination" in {
-    val Right((filters, _, sort, page)) = QueryParamParser.parse(params(
+    val (filters, _, sort, page) = QueryParamParser.parse(params(
       "obp_filter[price]" -> "lt:10", "obp_sort_by" -> "price", "obp_sort_direction" -> "DESC",
-      "obp_limit" -> "20", "obp_offset" -> "40"))
+      "obp_limit" -> "20", "obp_offset" -> "40")).value
     filters shouldBe List(Filter("price", FilterOp.Lt, List("10")))
     sort shouldBe List(SortKey("price", SortDirection.Desc))
     page shouldBe Page(Some(40), Some(20))
   }
 
   it should "split in/between values on commas but keep other operands opaque" in {
-    val Right((filters, _, _, _)) = QueryParamParser.parse(params(
-      "obp_filter[status]" -> "in:a,b,c", "obp_filter[price]" -> "between:5,10"))
+    val (filters, _, _, _) = QueryParamParser.parse(params(
+      "obp_filter[status]" -> "in:a,b,c", "obp_filter[price]" -> "between:5,10")).value
     filters.toSet shouldBe Set(
       Filter("status", FilterOp.In, List("a", "b", "c")),
       Filter("price", FilterOp.Between, List("5", "10")))

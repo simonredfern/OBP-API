@@ -205,7 +205,7 @@ object PeerTrust extends MdcLoggable {
     def prop(name: String): Option[String] =
       APIUtil.getPropsValue(name).toOption.map(_.trim).filter(_.nonEmpty)
 
-    val proxies = Stream.from(1)
+    val proxies = LazyList.from(1)
       .map(i => (i, prop(s"mtls.trusted_proxy.$i.issuer")))
       .takeWhile(_._2.isDefined)
       .flatMap { case (i, issuerProp) =>

@@ -210,7 +210,7 @@ class NginxForwarderTest extends AnyFlatSpec with Matchers with BeforeAndAfterAl
 
   private case class Resp(body: String, trust: String)
   private def get(path: String, withClientCert: Boolean, spoof: Option[String] = None): Resp = {
-    val c = new URL(s"https://127.0.0.1:$NginxPort$path").openConnection().asInstanceOf[HttpsURLConnection]
+    val c = java.net.URI.create(s"https://127.0.0.1:$NginxPort$path").toURL.openConnection().asInstanceOf[HttpsURLConnection]
     c.setSSLSocketFactory(clientContext(withClientCert).getSocketFactory)
     spoof.foreach(c.setRequestProperty("PSD2-CERT", _))
     try {

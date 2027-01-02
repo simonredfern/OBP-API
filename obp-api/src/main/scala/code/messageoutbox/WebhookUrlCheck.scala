@@ -31,7 +31,7 @@ import java.net.{InetAddress, URI, UnknownHostException}
 
 import code.api.util.APIUtil
 
-import scala.collection.JavaConverters._
+import scala.jdk.CollectionConverters._
 import scala.util.Try
 
 /**

@@ -27,6 +27,7 @@ TESOBE (http://www.tesobe.com/)
 
 package code.opencorridorroutes
 
+import com.openbankproject.commons.util.ClassTagExtraction.*
 import code.api.util.{APIUtil, DoobieUtil}
 import doobie._
 import doobie.implicits._
@@ -218,11 +219,11 @@ object OnwardRoutes {
     OnwardRouteView(
       bankId = row.bankId,
       fullName = row.fullName,
-      bankRoutings = scala.util.Try(Serialization.read[List[OnwardRouteBankRouting]](row.bankRoutings)).getOrElse(Nil),
+      bankRoutings = scala.util.Try(readListAs[OnwardRouteBankRouting](row.bankRoutings)).getOrElse(Nil),
       obpHost = row.obpHost,
       country = row.country,
       currencies = Option(row.currencies).map(_.split(",").toList.map(_.trim).filter(_.nonEmpty)).getOrElse(Nil),
-      rates = scala.util.Try(Serialization.read[List[OnwardRouteStoredRate]](row.rates)).getOrElse(Nil)
+      rates = scala.util.Try(readListAs[OnwardRouteStoredRate](row.rates)).getOrElse(Nil)
         .map(stored => OnwardRouteRate(stored.from, stored.to, BigDecimal(stored.rate), rateValidUntil)),
       lastConfirmed = lastConfirmed,
       validUntil = validUntil

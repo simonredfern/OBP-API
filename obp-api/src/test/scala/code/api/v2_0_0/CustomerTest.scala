@@ -213,7 +213,7 @@ class CustomerTest extends V200ServerSetup with DefaultUsers {
     }
   }
 
-  feature("Add KYC Status, Document, Media and Check only write to a customer of the bank in the path - v2.0.0") {
+  Feature("Add KYC Status, Document, Media and Check only write to a customer of the bank in the path - v2.0.0") {
 
     // puts the body for a customer of the second bank, with the Role at the first bank only
     def putForOtherBankCustomer(role: ApiRole, path: String => List[String], body: AnyRef) = {
@@ -228,31 +228,31 @@ class CustomerTest extends V200ServerSetup with DefaultUsers {
       otherBankCustomer
     }
 
-    scenario("Add KYC Status for a CUSTOMER_ID of another bank - v2.0.0") {
+    Scenario("Add KYC Status for a CUSTOMER_ID of another bank - v2.0.0") {
       val customer = putForOtherBankCustomer(ApiRole.canAddKycStatus, id => List(id, "kyc_statuses"), SwaggerDefinitionsJSON.postKycStatusJSON)
       And("No KYC status is stored for that customer")
       KycStatuses.kycStatusProvider.vend.getKycStatuses(customer.customerId) should equal(Nil)
     }
 
-    scenario("Add KYC Document for a CUSTOMER_ID of another bank - v2.0.0") {
+    Scenario("Add KYC Document for a CUSTOMER_ID of another bank - v2.0.0") {
       val customer = putForOtherBankCustomer(ApiRole.canAddKycDocument, id => List(id, "kyc_documents", APIUtil.generateUUID()), SwaggerDefinitionsJSON.postKycDocumentJSON)
       And("No KYC document is stored for that customer")
       KycDocuments.kycDocumentProvider.vend.getKycDocuments(customer.customerId) should equal(Nil)
     }
 
-    scenario("Add KYC Media for a CUSTOMER_ID of another bank - v2.0.0") {
+    Scenario("Add KYC Media for a CUSTOMER_ID of another bank - v2.0.0") {
       val customer = putForOtherBankCustomer(ApiRole.canAddKycMedia, id => List(id, "kyc_media", APIUtil.generateUUID()), SwaggerDefinitionsJSON.postKycMediaJSON)
       And("No KYC media is stored for that customer")
       KycMedias.kycMediaProvider.vend.getKycMedias(customer.customerId) should equal(Nil)
     }
 
-    scenario("Add KYC Check for a CUSTOMER_ID of another bank - v2.0.0") {
+    Scenario("Add KYC Check for a CUSTOMER_ID of another bank - v2.0.0") {
       val customer = putForOtherBankCustomer(ApiRole.canAddKycCheck, id => List(id, "kyc_check", APIUtil.generateUUID()), SwaggerDefinitionsJSON.postKycCheckJSON)
       And("No KYC check is stored for that customer")
       KycChecks.kycCheckProvider.vend.getKycChecks(customer.customerId) should equal(Nil)
     }
 
-    scenario("Add KYC Document with the KYC_DOCUMENT_ID of another bank's customer - v2.0.0") {
+    Scenario("Add KYC Document with the KYC_DOCUMENT_ID of another bank's customer - v2.0.0") {
       // a document of a customer at the second bank, then a PUT with its id at the first
       val otherBankCustomer = createCustomerAtBank(testBankId2.value)
       val documentId = APIUtil.generateUUID()
@@ -272,7 +272,7 @@ class CustomerTest extends V200ServerSetup with DefaultUsers {
       KycDocuments.kycDocumentProvider.vend.getKycDocuments(ownCustomer.customerId) should equal(Nil)
     }
 
-    scenario("Add KYC Media with the KYC_MEDIA_ID of another bank's customer - v2.0.0") {
+    Scenario("Add KYC Media with the KYC_MEDIA_ID of another bank's customer - v2.0.0") {
       // media of a customer at the second bank, then a PUT with its id at the first
       val otherBankCustomer = createCustomerAtBank(testBankId2.value)
       val mediaId = APIUtil.generateUUID()

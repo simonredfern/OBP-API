@@ -166,7 +166,7 @@ class EndpointMappingTest extends V400ServerSetup {
       Then("We should get a 200")
       responseGet400.code should equal(200)
       val json = responseGet400.body \ "endpoint-mappings"
-      val endpointMappingsGetJson = json.extract[List[EndpointMappingCommons]]
+      val endpointMappingsGetJson = json.extractListAs[EndpointMappingCommons]
 
       endpointMappingsGetJson.size should be (1)
 

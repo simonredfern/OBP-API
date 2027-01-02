@@ -145,9 +145,9 @@ class ConsentTest extends V310ServerSetup {
     }
   }
 
-  feature(s"test $ApiEndpoint2 version $VersionOfApi - another user's consent")
+  Feature(s"test $ApiEndpoint2 version $VersionOfApi - another user's consent")
   {
-    scenario("We answer the challenge of a consent that belongs to another user", ApiEndpoint2, VersionOfApi) {
+    Scenario("We answer the challenge of a consent that belongs to another user", ApiEndpoint2, VersionOfApi) {
       // user1's consent, still waiting for its challenge to be answered
       val consent = code.consent.Consents.consentProvider.vend
         .createObpConsent(resourceUser1, Consent.challengeAnswerAtTestEnvironment, None, None)
@@ -163,11 +163,11 @@ class ConsentTest extends V310ServerSetup {
     }
   }
 
-  feature(s"test $ApiEndpoint1 version $VersionOfApi - where the challenge goes")
+  Feature(s"test $ApiEndpoint1 version $VersionOfApi - where the challenge goes")
   {
     def consentsOfUser1 = code.consent.Consents.consentProvider.vend.getConsentsByUser(resourceUser1.userId).size
 
-    scenario("An EMAIL consent naming an address that is not the user's is refused", ApiEndpoint1, VersionOfApi) {
+    Scenario("An EMAIL consent naming an address that is not the user's is refused", ApiEndpoint1, VersionOfApi) {
       setPropsValues("consents.allowed" -> "true")
       val before = consentsOfUser1
       When("user1 asks for the challenge to go to someone else's address")
@@ -180,7 +180,7 @@ class ConsentTest extends V310ServerSetup {
       consentsOfUser1 should equal(before)
     }
 
-    scenario("An SMS consent naming a phone number that is not the user's is refused", ApiEndpoint1, VersionOfApi) {
+    Scenario("An SMS consent naming a phone number that is not the user's is refused", ApiEndpoint1, VersionOfApi) {
       setPropsValues("consents.allowed" -> "true")
       val before = consentsOfUser1
       When("user1 asks for the challenge to go to a number OBP does not hold for them")
@@ -194,7 +194,7 @@ class ConsentTest extends V310ServerSetup {
       consentsOfUser1 should equal(before)
     }
 
-    scenario("An EMAIL consent naming the user's own address is created", ApiEndpoint1, VersionOfApi) {
+    Scenario("An EMAIL consent naming the user's own address is created", ApiEndpoint1, VersionOfApi) {
       setPropsValues("consents.allowed" -> "true")
       When("user1 names their own address, in capitals")
       val request = (v3_1_0_Request / "banks" / bankId / "my" / "consents" / "EMAIL").POST <@ (user1)
@@ -205,9 +205,9 @@ class ConsentTest extends V310ServerSetup {
     }
   }
 
-  feature(s"test $ApiEndpoint1 version $VersionOfApi - the SMS sender")
+  Feature(s"test $ApiEndpoint1 version $VersionOfApi - the SMS sender")
   {
-    scenario("An SMS consent challenge needs the bank's own sender number", ApiEndpoint1, VersionOfApi) {
+    Scenario("An SMS consent challenge needs the bank's own sender number", ApiEndpoint1, VersionOfApi) {
       setPropsValues("sca_phone_api_key" -> "test-key", "sca_phone_api_secret" -> "test-secret")
       When("We send an SMS without sca_phone_api_id set")
       val sent = code.bankconnectors.LocalMappedConnector.sendCustomerNotification(

@@ -55,9 +55,7 @@ trait SendServerRequests {
 
   import code.api.util.APIUtil.OAuth.{Consumer, Token}
 
-  implicit def requestToRequestSigner(r: OBPReq): RequestSigner = new RequestSigner(r)
-
-  class RequestSigner(rb: OBPReq) {
+  implicit class RequestSigner(rb: OBPReq) {
     def <@(consumer: Consumer, token: Token): OBPReq =
       rb <:< Map("Authorization" -> s"""DirectLogin token="${token.value}"""")
     def <@(consumerAndToken: Option[(Consumer, Token)]): OBPReq =

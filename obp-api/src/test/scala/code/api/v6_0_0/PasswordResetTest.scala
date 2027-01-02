@@ -135,9 +135,9 @@ class PasswordResetTest extends V600ServerSetup with code.setup.EnvVarOverride {
       withClue(s"Response body: ${response600.body} ") {
         response600.code should equal(201)
       }
-      response600.body.extractOpt[JSONFactory600.ResetPasswordEmailSentJsonV600].isDefined should equal(true)
+      response600.body.extractOptAs[JSONFactory600.ResetPasswordEmailSentJsonV600].isDefined should equal(true)
       And("The response should acknowledge delivery without leaking the reset URL")
-      val ack = response600.body.extract[JSONFactory600.ResetPasswordEmailSentJsonV600]
+      val ack = response600.body.extractAs[JSONFactory600.ResetPasswordEmailSentJsonV600]
       ack.status should equal("sent")
       ack.to should equal(postJson.email)
       And("The response body must NOT contain a reset_password_url field")
@@ -453,7 +453,7 @@ class PasswordResetTest extends V600ServerSetup with code.setup.EnvVarOverride {
       withClue(s"Response body: ${resetUrlResponse.body} ") {
         resetUrlResponse.code should equal(201)
       }
-      val ack = resetUrlResponse.body.extract[JSONFactory600.ResetPasswordEmailSentJsonV600]
+      val ack = resetUrlResponse.body.extractAs[JSONFactory600.ResetPasswordEmailSentJsonV600]
       ack.status should equal("sent")
       ack.to should equal(testEmail)
 

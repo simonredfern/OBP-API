@@ -59,9 +59,9 @@ class ResourceDocsEndpointTagsTest extends ResourceDocsV140ServerSetup {
   private def addTag(doc: ResourceDoc, tagName: String, bankId: String = null): Unit =
     EndpointTag.insert(Option(bankId), doc.operationId, tagName)
 
-  feature("Endpoint tags in a resource docs listing") {
+  Feature("Endpoint tags in a resource docs listing") {
 
-    scenario("each doc shows its own tags first, sorted by name, then the tags in the code", EndpointTags) {
+    Scenario("each doc shows its own tags first, sorted by name, then the tags in the code", EndpointTags) {
       val docs@List(first, second, third) = freshDocs(3)
       addTag(first, "Zebra")
       addTag(first, "Apple", bankId = "a-bank")
@@ -81,7 +81,7 @@ class ResourceDocsEndpointTagsTest extends ResourceDocsV140ServerSetup {
       }
     }
 
-    scenario("a listing reads the endpoint tags with one query, however many docs it holds", EndpointTags) {
+    Scenario("a listing reads the endpoint tags with one query, however many docs it holds", EndpointTags) {
       val docs = freshDocs(25)
       endpointTagQueriesIn(JSONFactory1_4_0.createResourceDocsJson(docs, isVersion4OrHigher = true, None)) should equal(1)
       endpointTagQueriesIn(JSONFactory1_4_0.createResourceDocsJson(docs, isVersion4OrHigher = false, None)) should equal(1)

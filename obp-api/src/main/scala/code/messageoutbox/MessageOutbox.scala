@@ -27,6 +27,7 @@ TESOBE (http://www.tesobe.com/)
 
 package code.messageoutbox
 
+import com.openbankproject.commons.util.ClassTagExtraction.*
 import code.api.util.CommonsEmailWrapper.EmailContent
 import code.api.util.DoobieUtil
 import doobie._
@@ -185,7 +186,7 @@ object MessageOutbox {
   }
 
   def emailPayload(row: MessageOutbox): OutboxEmailPayload =
-    Serialization.read[OutboxEmailPayload](row.payloadJson)(emailFormats, manifest[OutboxEmailPayload])
+    readAs[OutboxEmailPayload](row.payloadJson)(emailFormats, scala.reflect.classTag[OutboxEmailPayload])
 
   /**
    * Claim a PENDING row for one delivery attempt: counts the attempt, but only if the row is still

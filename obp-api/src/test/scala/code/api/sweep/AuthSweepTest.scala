@@ -122,7 +122,7 @@ class AuthSweepTest extends ServerSetupWithTestData with DefaultUsers with Sweep
   private def messageOf(json: JValue): String = {
     implicit val formats = code.api.util.CustomJsonFormats.formats
     (json \ "message").extractOptAs[String]
-      .orElse((json \ "tppMessages" \ "text").extractOpt[List[String]].flatMap(_.headOption))
+      .orElse((json \ "tppMessages" \ "text").extractOptListAs[String].flatMap(_.headOption))
       .getOrElse("")
   }
 

@@ -27,6 +27,7 @@ TESOBE (http://www.tesobe.com/)
 
 package code.dynamicentitywebhook
 
+import com.openbankproject.commons.util.ClassTagExtraction.*
 import code.util.Inject
 
 import java.util.Date
@@ -79,7 +80,7 @@ object DynamicEntityWebhookFieldCondition {
 
   def fromJsonString(json: String): List[DynamicEntityWebhookFieldCondition] =
     Option(json).filter(_.trim.nonEmpty)
-      .flatMap(s => tryo(Serialization.read[List[DynamicEntityWebhookFieldCondition]](s)).toOption)
+      .flatMap(s => tryo(readListAs[DynamicEntityWebhookFieldCondition](s)).toOption)
       .getOrElse(Nil)
 }
 

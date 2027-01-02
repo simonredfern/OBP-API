@@ -223,7 +223,7 @@ class RegulatedEntityCertificateTest extends V600ServerSetup {
         (key \ "d") should equal(org.json4s.JNothing)
       }
       // Each key carries its own certificate, so it can be matched to the certificate that was added
-      keys.map(key => (key \ "x5c").extract[List[String]].head) should contain theSameElementsAs
+      keys.map(key => (key \ "x5c").extractListAs[String].head) should contain theSameElementsAs
         current.map(_.certificate_pem.replaceAll("-----(BEGIN|END) CERTIFICATE-----", "").replaceAll("\\s", ""))
       MappedRegulatedEntityProvider.deleteRegulatedEntity(entityId)
     }

@@ -109,7 +109,7 @@ class WebhooksTest extends V310ServerSetup {
       response310.body.extractAs[AccountWebhookJson]
     }
 
-    scenario("We will try to create the web hook with a url on the cloud metadata address", ApiEndpoint2, VersionOfApi) {
+    Scenario("We will try to create the web hook with a url on the cloud metadata address", ApiEndpoint2, VersionOfApi) {
       val bankId = randomBankId
       Entitlement.entitlement.vend.addEntitlement(bankId, resourceUser1.userId, CanCreateWebhook.toString)
       When("We make a request v3.1.0 with a link-local url")

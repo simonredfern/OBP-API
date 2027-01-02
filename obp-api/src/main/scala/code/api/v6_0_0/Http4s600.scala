@@ -150,7 +150,7 @@ object Http4s600 {
   type HttpF[A] = OptionT[IO, A]
 
   implicit val formats: Formats = CustomJsonFormats.formats
-  implicit def convertAnyToJsonString(any: Any): String = prettyRender(Extraction.decompose(any))
+  def convertAnyToJsonString(any: Any): String = prettyRender(Extraction.decompose(any))
 
   val implementedInApiVersion: ScannedApiVersion = ApiVersion.v6_0_0
   val versionStatus: String = ApiVersionStatus.DRAFT.toString
@@ -1152,9 +1152,9 @@ object Http4s600 {
           ))
           sendOutcome match {
             case Right(msgId) =>
-              logger.info(s"createUser says: validation email sent to '${savedUser.email}' messageId=$msgId")
+              logger.info(s"createUser says: validation email sent for user '${savedUser.username}' messageId=$msgId")
             case Left(e) =>
-              logger.warn(s"createUser says: validation email send FAILED for user '${savedUser.username}' (${savedUser.email}): ${e.getClass.getSimpleName}: ${Option(e.getMessage).getOrElse("").take(200)}. The user can retry via POST /obp/v7.0.0/users/validation-emails once the SMTP issue is resolved.")
+              logger.warn(s"createUser says: validation email send FAILED for user '${savedUser.username}': ${e.getClass.getSimpleName}: ${Option(e.getMessage).getOrElse("").take(200)}. The user can retry via POST /obp/v7.0.0/users/validation-emails once the SMTP issue is resolved.")
           }
         }
       }
@@ -1218,7 +1218,7 @@ object Http4s600 {
             postedData <- NewStyle.function.tryons(
               s"$InvalidJsonFormat The Json body should be the ${classOf[code.api.v6_0_0.JSONFactory600.PostResetPasswordUrlJsonV600]}",
               400, Some(cc)) {
-              com.openbankproject.commons.util.JsonAliases.parse(rawBody).extract[code.api.v6_0_0.JSONFactory600.PostResetPasswordUrlJsonV600]
+              com.openbankproject.commons.util.JsonAliases.parse(rawBody).extractAs[code.api.v6_0_0.JSONFactory600.PostResetPasswordUrlJsonV600]
             }
             authUserBox <- Future {
               AuthUser.findByUsername(postedData.username)
@@ -2352,7 +2352,7 @@ object Http4s600 {
           val user = cc.user.openOrThrowException(AuthenticatedUserIsRequired)
           for {
             postJson <- NewStyle.function.tryons(s"$InvalidJsonFormat The Json body should be the PostGroupMembershipJsonV600", 400, Some(cc)) {
-              com.openbankproject.commons.util.JsonAliases.parse(rawBody).extract[JSONFactory600.PostGroupMembershipJsonV600]
+              com.openbankproject.commons.util.JsonAliases.parse(rawBody).extractAs[JSONFactory600.PostGroupMembershipJsonV600]
             }
             (targetUser, _) <- NewStyle.function.findByUserId(userIdStr, Some(cc))
             // Group membership is for humans. A consent user (an agent identity minted by a
@@ -2922,7 +2922,7 @@ object Http4s600 {
           for {
             postJson <- NewStyle.function.tryons(
               s"$InvalidJsonFormat The Json body should be the PostAccountAccessRequestJsonV600", 400, Some(cc)) {
-              com.openbankproject.commons.util.JsonAliases.parse(rawBody).extract[JSONFactory600.PostAccountAccessRequestJsonV600]
+              com.openbankproject.commons.util.JsonAliases.parse(rawBody).extractAs[JSONFactory600.PostAccountAccessRequestJsonV600]
             }
             _ <- Helper.booleanToFuture(BusinessJustificationRequired, cc = Some(cc)) {
               postJson.business_justification.trim.nonEmpty
@@ -2974,7 +2974,7 @@ object Http4s600 {
           for {
             postJson <- NewStyle.function.tryons(
               s"$InvalidJsonFormat The Json body should be the PostApproveAccountAccessRequestJsonV600", 400, Some(cc)) {
-              com.openbankproject.commons.util.JsonAliases.parse(rawBody).extract[JSONFactory600.PostApproveAccountAccessRequestJsonV600]
+              com.openbankproject.commons.util.JsonAliases.parse(rawBody).extractAs[JSONFactory600.PostApproveAccountAccessRequestJsonV600]
             }
             requestBox <- Future {
               code.accountaccessrequest.AccountAccessRequestTrait.accountAccessRequest.vend.getById(requestIdStr)
@@ -3032,7 +3032,7 @@ object Http4s600 {
           for {
             postJson <- NewStyle.function.tryons(
               s"$InvalidJsonFormat The Json body should be the PostRejectAccountAccessRequestJsonV600", 400, Some(cc)) {
-              com.openbankproject.commons.util.JsonAliases.parse(rawBody).extract[JSONFactory600.PostRejectAccountAccessRequestJsonV600]
+              com.openbankproject.commons.util.JsonAliases.parse(rawBody).extractAs[JSONFactory600.PostRejectAccountAccessRequestJsonV600]
             }
             _ <- Helper.booleanToFuture(CheckerCommentRequiredForRejection, cc = Some(cc)) {
               postJson.comment.trim.nonEmpty
@@ -4722,7 +4722,7 @@ object Http4s600 {
           for {
             postedData <- NewStyle.function.tryons(
               s"$InvalidJsonFormat The Json body should be the ValidateUserEmailJsonV600", 400, Some(cc)) {
-              com.openbankproject.commons.util.JsonAliases.parse(rawBody).extract[JSONFactory600.ValidateUserEmailJsonV600]
+              com.openbankproject.commons.util.JsonAliases.parse(rawBody).extractAs[JSONFactory600.ValidateUserEmailJsonV600]
             }
             token = postedData.token.trim
             _ <- Helper.booleanToFuture(s"$InvalidJsonFormat Token cannot be empty", cc = Some(cc)) {
@@ -4772,7 +4772,7 @@ object Http4s600 {
           for {
             postedData <- NewStyle.function.tryons(
               s"$InvalidJsonFormat The Json body should be the PostResetPasswordCompleteJsonV600", 400, Some(cc)) {
-              com.openbankproject.commons.util.JsonAliases.parse(rawBody).extract[JSONFactory600.PostResetPasswordCompleteJsonV600]
+              com.openbankproject.commons.util.JsonAliases.parse(rawBody).extractAs[JSONFactory600.PostResetPasswordCompleteJsonV600]
             }
             token = postedData.token.trim
             _ <- Helper.booleanToFuture(s"$InvalidJsonFormat Token cannot be empty", cc = Some(cc)) {
@@ -4811,7 +4811,7 @@ object Http4s600 {
           for {
             postedData <- NewStyle.function.tryons(
               s"$InvalidJsonFormat The Json body should be the PostResetPasswordUrlAnonymousJsonV600", 400, Some(cc)) {
-              com.openbankproject.commons.util.JsonAliases.parse(rawBody).extract[JSONFactory600.PostResetPasswordUrlAnonymousJsonV600]
+              com.openbankproject.commons.util.JsonAliases.parse(rawBody).extractAs[JSONFactory600.PostResetPasswordUrlAnonymousJsonV600]
             }
           } yield {
             val authUserBox = code.model.dataAccess.AuthUser.findByUsernameAndProvider(
@@ -4841,7 +4841,7 @@ object Http4s600 {
                   htmlContent = Some(s"<p>Please use the following link to reset your password:</p><p><a href='$resetLink'>$resetLink</a></p>")))
                 sendOutcome match {
                   case Right(msgId) =>
-                    logger.info(s"resetPasswordUrlAnonymous says: reset email sent to '${u.email}' messageId=$msgId")
+                    logger.info(s"resetPasswordUrlAnonymous says: reset email sent for user '${u.username}' messageId=$msgId")
                   case Left(e) =>
                     logger.warn(s"resetPasswordUrlAnonymous says: SMTP send failed for user '${u.username}': ${e.getClass.getSimpleName}: ${Option(e.getMessage).getOrElse("").take(200)}")
                 }

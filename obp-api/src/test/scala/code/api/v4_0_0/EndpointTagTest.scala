@@ -101,7 +101,7 @@ class EndpointTagTest extends V400ServerSetup {
       Then("We should get a 200")
       responseGet.code should equal(200)
 
-      val getEndpointTags = responseGet.body.extract[List[SystemLevelEndpointTagResponseJson400]]
+      val getEndpointTags = responseGet.body.extractListAs[SystemLevelEndpointTagResponseJson400]
 
       getEndpointTags.length should be (1)
       getEndpointTags.head should be (updatedEndpointTag)
@@ -117,7 +117,7 @@ class EndpointTagTest extends V400ServerSetup {
       Then("We should get a 200")
       responseGetAfterDelete.code should equal(200)
 
-      val endpointTagsJsonGetAfterDelete = responseGetAfterDelete.body.extract[List[SystemLevelEndpointTagResponseJson400]]
+      val endpointTagsJsonGetAfterDelete = responseGetAfterDelete.body.extractListAs[SystemLevelEndpointTagResponseJson400]
 
       endpointTagsJsonGetAfterDelete.length should be (0)
     }
@@ -151,7 +151,7 @@ class EndpointTagTest extends V400ServerSetup {
       Then("We should get a 403")
       responseGet.code should equal(403)
 
-     responseGet.body.toString contains(s"${ApiRole.CanGetSystemLevelEndpointTag.toString}") should be (true)
+      responseGet.body.toString contains(s"${ApiRole.CanGetSystemLevelEndpointTag.toString}") should be (true)
 
 
 
@@ -208,7 +208,7 @@ class EndpointTagTest extends V400ServerSetup {
       Then("We should get a 200")
       responseGet.code should equal(200)
 
-      val getEndpointTags = responseGet.body.extract[List[BankLevelEndpointTagResponseJson400]]
+      val getEndpointTags = responseGet.body.extractListAs[BankLevelEndpointTagResponseJson400]
 
       getEndpointTags.length should be (1)
       getEndpointTags.head should be (updatedEndpointTag)
@@ -225,7 +225,7 @@ class EndpointTagTest extends V400ServerSetup {
       Then("We should get a 200")
       responseGetAfterDelete.code should equal(200)
 
-      val endpointTagsJsonGetAfterDelete = responseGetAfterDelete.body.extract[List[BankLevelEndpointTagResponseJson400]]
+      val endpointTagsJsonGetAfterDelete = responseGetAfterDelete.body.extractListAs[BankLevelEndpointTagResponseJson400]
 
       endpointTagsJsonGetAfterDelete.length should be (0)
     }
@@ -313,7 +313,7 @@ class EndpointTagTest extends V400ServerSetup {
       Then("The tag of bank 1 is unchanged")
       Entitlement.entitlement.vend.addEntitlement(testBankId1.value, resourceUser1.userId, ApiRole.CanGetBankLevelEndpointTag.toString)
       val requestGet = (v4_0_0_Request / "management" / "banks" / testBankId1.value / "endpoints" / operationIdInUrl / "tags").GET <@ (user1)
-      val bankTags = makeGetRequest(requestGet).body.extract[List[BankLevelEndpointTagResponseJson400]]
+      val bankTags = makeGetRequest(requestGet).body.extractListAs[BankLevelEndpointTagResponseJson400]
       bankTags.map(_.tag_name) should equal(List(endpointTagJson.tag_name))
     }
 

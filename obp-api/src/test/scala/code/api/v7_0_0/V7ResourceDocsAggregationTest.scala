@@ -104,8 +104,8 @@ class V7ResourceDocsAggregationTest extends ServerSetupWithTestData {
   private def getEndpointSignature(doc: JObject): Option[(String, String)] = {
     val fieldMap = toFieldMap(doc.obj)
     for {
-      JString(verb) <- fieldMap.get("request_verb")
-      JString(url) <- fieldMap.get("request_url")
+      case JString(verb) <- fieldMap.get("request_verb")
+      case JString(url) <- fieldMap.get("request_url")
     } yield (verb, url)
   }
 

@@ -46,10 +46,7 @@ import org.scalatest.matchers.should.Matchers
 class DynamicUtilTest extends AnyFlatSpec with Matchers {
   object DynamicUtilsTag extends Tag("DynamicUtil")
 
-  private val securityManagerUnavailable =
-    "SecurityManager enforcement is not available on JDK 17+ (JEP 411); skip on JDK 21"
-
-implicit val formats: org.json4s.Formats = code.api.util.CustomJsonFormats.formats
+  implicit val formats: org.json4s.Formats = code.api.util.CustomJsonFormats.formats
 
 
   "DynamicUtil.compileScalaCode method" should "return correct function" taggedAs DynamicUtilsTag in {

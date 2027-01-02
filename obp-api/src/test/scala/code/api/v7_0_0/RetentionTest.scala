@@ -297,7 +297,7 @@ class RetentionTest extends V600ServerSetup {
       int(preview.body, "matched_count") should equal(2)
       int(preview.body, "held_count") should equal(1)
       int(preview.body, "due_count") should equal(1)
-      (preview.body \ "sample_resource_ids").extract[List[String]] should equal(List(closed1))
+      (preview.body \ "sample_resource_ids").extractListAs[String] should equal(List(closed1))
       str(preview.body, "oldest_trigger_date") should startWith("2020-01-31")
       (preview.body \ "can_execute").extractAs[Boolean] should equal(false)
 
@@ -750,7 +750,7 @@ class RetentionTest extends V600ServerSetup {
       minimumRetainDays(1825)
       val preview = makeGetRequest((policies(SYS) / policyId / "preview").GET <@ (user1))
       int(preview.body, "matched_count") should equal(1)
-      (preview.body \ "sample_resource_ids").extract[List[String]] should equal(List(old))
+      (preview.body \ "sample_resource_ids").extractListAs[String] should equal(List(old))
       And("the policy cannot be changed until its retain_days meets the minimum")
       makePutRequest((policies(SYS) / policyId).PUT <@ (user1), compact(render("name" -> "renamed"))).code should equal(400)
 

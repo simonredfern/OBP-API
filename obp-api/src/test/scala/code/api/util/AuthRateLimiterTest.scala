@@ -25,6 +25,7 @@ TESOBE (http://www.tesobe.com/)
 */
 package code.api.util
 
+import org.scalatest.EitherValues._
 import code.setup.ServerSetup
 
 import java.util.concurrent.atomic.AtomicLong
@@ -69,7 +70,7 @@ class AuthRateLimiterTest extends ServerSetup {
 
       val tripped = AuthRateLimiter.check(ip, provider, freshUsername())
       tripped.isLeft shouldBe true
-      val Left(exceeded) = tripped
+      val exceeded = tripped.left.value
       exceeded.counter shouldBe "ip_per_minute"
       exceeded.limit shouldBe 2L
       exceeded.current should be > 2L
@@ -105,7 +106,7 @@ class AuthRateLimiterTest extends ServerSetup {
 
       val tripped = AuthRateLimiter.check(freshIp(), provider, username)
       tripped.isLeft shouldBe true
-      val Left(exceeded) = tripped
+      val exceeded = tripped.left.value
       exceeded.counter shouldBe "user_per_minute"
       exceeded.limit shouldBe 2L
     }

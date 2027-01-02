@@ -304,7 +304,7 @@ object ChatStreamServiceImpl extends ChatStreamServiceGrpc.ChatStreamService wit
       senderConsumerName = (jv \ "sender_consumer_name").extractOrElseAs[String](""),
       content = (jv \ "content").extractOrElseAs[String](""),
       messageType = (jv \ "message_type").extractOrElseAs[String](""),
-      mentionedUserIds = (jv \ "mentioned_user_ids").extractOrElse[List[String]](List.empty),
+      mentionedUserIds = (jv \ "mentioned_user_ids").extractOptListAs[String].getOrElse(List.empty),
       replyToMessageId = (jv \ "reply_to_message_id").extractOrElseAs[String](""),
       threadId = (jv \ "thread_id").extractOrElseAs[String](""),
       isDeleted = (jv \ "is_deleted").extractOrElseAs[Boolean](false),

@@ -248,8 +248,8 @@ class ApiCollectionTest extends V400ServerSetup {
         val responseApiEndpoint5 = makeGetRequest(requestApiEndpoint5)
         responseApiEndpoint5.code should equal(400)
 
-       responseApiEndpoint5.body.toString contains 
-         (s"$ApiCollectionEndpointNotFound Current api_collection_id(${apiCollectionJson400.api_collection_id}) is not sharable.") shouldBe (true)
+        responseApiEndpoint5.body.toString contains 
+          (s"$ApiCollectionEndpointNotFound Current api_collection_id(${apiCollectionJson400.api_collection_id}) is not sharable.") shouldBe (true)
       }
 
       {

@@ -45,13 +45,13 @@ import org.scalatest.Tag
 
 class BankAttributeTests extends V400ServerSetup with DefaultUsers {
 
-   override def beforeAll(): Unit = {
-     super.beforeAll()
-   }
+  override def beforeAll(): Unit = {
+    super.beforeAll()
+  }
 
-   override def afterAll(): Unit = {
-     super.afterAll()
-   }
+  override def afterAll(): Unit = {
+    super.afterAll()
+  }
 
   /**
     * Test tags

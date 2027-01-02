@@ -27,6 +27,7 @@ TESOBE (http://www.tesobe.com/)
 
 package code.bankconnectors.opencorridor
 
+import com.openbankproject.commons.util.ClassTagExtraction.*
 import org.json4s._
 import code.api.ChargePolicy
 import code.api.util.APIUtil.getScaMethodAtInstance
@@ -499,7 +500,7 @@ object OpenCorridorProcessor {
   /** The onward leg stored on a payment through a hub. None for a direct payment. */
   private def onwardOf(attributes: List[TransactionRequestAttributeTrait]): Option[OpenCorridorOnward] =
     attributes.find(_.name == OnwardAttributeName)
-      .flatMap(attribute => scala.util.Try(Serialization.read[OpenCorridorOnward](attribute.value)).toOption)
+      .flatMap(attribute => scala.util.Try(readAs[OpenCorridorOnward](attribute.value)).toOption)
 
   private def buildPromiseJson(
     tr: TransactionRequest,

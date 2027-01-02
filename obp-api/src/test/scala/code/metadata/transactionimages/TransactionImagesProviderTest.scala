@@ -54,7 +54,7 @@ class TransactionImagesProviderTest extends ServerSetup {
       val found = provider.getImagesForTransaction(bankId, accountId, transactionId)(viewId)
       found.size should equal(1)
       found.head.description should equal("receipt")
-      found.head.imageUrl should equal(new URL("https://example.com/receipt.png"))
+      found.head.imageUrl should equal(java.net.URI.create("https://example.com/receipt.png").toURL)
     }
 
     Scenario("images are scoped to the view they were posted on") {

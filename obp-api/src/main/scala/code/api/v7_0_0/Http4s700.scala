@@ -1585,7 +1585,7 @@ object Http4s700 {
             postedData <- NewStyle.function.tryons(
               s"$InvalidJsonFormat The Json body should be the ${classOf[JSONFactory700.CreateUserJsonV700]}",
               400, Some(cc)) {
-              com.openbankproject.commons.util.JsonAliases.parse(rawBody).extract[JSONFactory700.CreateUserJsonV700]
+              com.openbankproject.commons.util.JsonAliases.parse(rawBody).extractAs[JSONFactory700.CreateUserJsonV700]
             }
             mobilePhoneNumber = postedData.mobile_phone_number.map(_.trim).filter(_.nonEmpty)
             _ <- Helper.booleanToFuture(InvalidPhoneNumber, 400, Some(cc)) {
@@ -3224,7 +3224,7 @@ object Http4s700 {
             posted <- NewStyle.function.tryons(
               s"$InvalidJsonFormat The Json body should be the ${classOf[JSONFactory700.PostValidationEmailRequestJsonV700].getSimpleName}",
               400, Some(cc)) {
-              com.openbankproject.commons.util.JsonAliases.parse(rawBody).extract[JSONFactory700.PostValidationEmailRequestJsonV700]
+              com.openbankproject.commons.util.JsonAliases.parse(rawBody).extractAs[JSONFactory700.PostValidationEmailRequestJsonV700]
             }
           } yield {
             val username = Option(posted.username).map(_.trim).getOrElse("")

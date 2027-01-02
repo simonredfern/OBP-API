@@ -40,9 +40,9 @@ import org.scalatest.matchers.should.Matchers
 
 class JSONFactory_BERLIN_GROUP_1_3Test extends AnyFeatureSpec with Matchers with GivenWhenThen with PropsReset {
 
-    implicit val formats: org.json4s.Formats = CustomJsonFormats.formats
+  implicit val formats: org.json4s.Formats = CustomJsonFormats.formats
   
-    Feature("test createTransactionJSON method") {
+  Feature("test createTransactionJSON method") {
     Scenario("createTransactionJSON should return a valid JSON object") {
       def mockModeratedTransaction(): ModeratedTransaction = {
         val mockThisBankAccount = new code.model.ModeratedBankAccount(

@@ -97,9 +97,9 @@ class TenantMigrationTest extends ServerSetup {
   private def entitlementsOf(roleName: String): List[String] =
     MappedEntitlement.findAllByUserId(userId).filter(_.roleName == roleName).map(_.bankId)
 
-  feature("Organisation becomes Tenant") {
+  Feature("Organisation becomes Tenant") {
 
-    scenario("Organisations are copied into the Tenant table, once", TenantMigration) {
+    Scenario("Organisations are copied into the Tenant table, once", TenantMigration) {
       oldTables()
       val orgId = s"old-org-$suffix"
       val now = new java.sql.Timestamp(System.currentTimeMillis())
@@ -117,7 +117,7 @@ class TenantMigrationTest extends ServerSetup {
       Tenant.findAll().count(_.tenantId == orgId) shouldBe 1
     }
 
-    scenario("Organisation Roles at SYS or the empty bank id become Tenant system Roles; one at a bank is left", TenantMigration) {
+    Scenario("Organisation Roles at SYS or the empty bank id become Tenant system Roles; one at a bank is left", TenantMigration) {
       giveEntitlement(DYNAMIC_ENTITY_SYSTEM_LEVEL_BANK_ID, "CanCreateOrganisation")
       giveEntitlement("", "CanGetAnyOrganisation")
       giveEntitlement("some-bank", "CanUpdateOrganisation")
@@ -135,7 +135,7 @@ class TenantMigrationTest extends ServerSetup {
       entitlementsOf("CanGetAnyUser") shouldBe List("")
     }
 
-    scenario("A Group at SYS holding only Organisation Roles moves to the system level; a mixed one stays", TenantMigration) {
+    Scenario("A Group at SYS holding only Organisation Roles moves to the system level; a mixed one stays", TenantMigration) {
       def makeGroup(name: String, roles: List[String]): Unit =
         GroupTrait.group.vend.createGroup(Some(DYNAMIC_ENTITY_SYSTEM_LEVEL_BANK_ID), name, "tenant migration test", roles, isEnabled = true)
           .openOrThrowException(s"group $name should be created")

@@ -26,6 +26,7 @@ TESOBE (http://www.tesobe.com/)
   */
 package code.api.util.migration
 
+import org.scalatest.OptionValues._
 import code.api.util.APIUtil
 import code.migration.DoobieMigrationScriptLogProvider
 import code.setup.ServerSetup
@@ -174,7 +175,7 @@ class SqlServerUniqueIndexTest extends ServerSetup {
         isUnique(userAuthContext) shouldBe Some(true)
 
         And("the migration log names the repeated key, and only that one")
-        val Some((successful, remark)) = logEntry(name)
+        val (successful, remark) = logEntry(name).value
         successful shouldBe false
         remark.toLowerCase should include(s"username=user-$run, provider=$provider] 2 rows")
         remark should not include s"other-$run"

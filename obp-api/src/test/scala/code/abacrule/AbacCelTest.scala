@@ -77,23 +77,23 @@ class AbacCelTest extends AnyFeatureSpec with Matchers {
     Scenario("a misspelt field is refused") {
       val result = run("account != null && account.balanse < 0")
       result.isLeft should be(true)
-      result.left.get should include("Field reference not found")
+      result.swap.getOrElse(fail("expected the rule to be refused")) should include("Field reference not found")
     }
 
     Scenario("an unknown variable is refused") {
-      run("accountOpt != null").left.get should include("Field reference not found")
+      run("accountOpt != null").swap.getOrElse(fail("expected the rule to be refused")) should include("Field reference not found")
     }
 
     Scenario("a rule that does not give true or false is refused") {
-      run("account.balance").left.get should include("Type mismatch")
+      run("account.balance").swap.getOrElse(fail("expected the rule to be refused")) should include("Type mismatch")
     }
 
     Scenario("comparing text with a number is refused") {
-      run("account.accountType == 5").left.get should include("Type mismatch")
+      run("account.accountType == 5").swap.getOrElse(fail("expected the rule to be refused")) should include("Type mismatch")
     }
 
     Scenario("a syntax error is refused with its position") {
-      val message = run("account.balance < 0 &&").left.get
+      val message = run("account.balance < 0 &&").swap.getOrElse(fail("expected the rule to be refused"))
       message should include("Syntax error")
       message should include("1:")
     }

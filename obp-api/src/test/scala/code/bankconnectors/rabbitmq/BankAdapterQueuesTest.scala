@@ -108,7 +108,7 @@ class BankAdapterQueuesTest extends ServerSetupWithTestData with DefaultUsers {
     channel.basicConsume("obp_rpc_queue", true, new DefaultConsumer(channel) {
       override def handleDelivery(consumerTag: String, envelope: Envelope, properties: BasicProperties, body: Array[Byte]): Unit = {
         val ids = for {
-          JArray(accounts) <- List(parse(new String(body, "UTF-8")) \ "bankIdAccountIds")
+          case JArray(accounts) <- List(parse(new String(body, "UTF-8")) \ "bankIdAccountIds")
           asked <- accounts
         } yield BankIdAccountId(BankId((asked \ "bankId" \ "value").extractAs[String]), AccountId((asked \ "accountId" \ "value").extractAs[String]))
         received.add(ids.map(_.bankId.value))

@@ -215,7 +215,7 @@ object APIUtil extends MdcLoggable with CustomJsonFormats{
     oneYearAgo.add(Calendar.YEAR, -1)
     oneYearAgo.getTime()
   }
-  def ToDateInFuture = new Date(2100, 0, 1) //Sat Jan 01 00:00:00 CET 4000
+  def ToDateInFuture = new java.util.GregorianCalendar(4000, java.util.Calendar.JANUARY, 1).getTime //Sat Jan 01 00:00:00 CET 4000
   def DefaultToDate = new Date()
   def oneYearAgoDate = oneYearAgo(DefaultToDate)
   val theEpochTime: Date = new Date(0) // Set epoch time. The Unix epoch is 00:00:00 UTC on 1 January 1970.
@@ -5029,7 +5029,7 @@ object APIUtil extends MdcLoggable with CustomJsonFormats{
 
   val emailDomainToSpaceMappings: List[EmailDomainToSpaceMapping] = {
     def extractor(str: String) = try {
-      val emailToSpaceMappings =  json.parse(str).extract[List[EmailDomainToSpaceMapping]]
+      val emailToSpaceMappings =  json.parse(str).extractListAs[EmailDomainToSpaceMapping]
       //The props value can be parse to JNothing.
       if(str.nonEmpty && emailToSpaceMappings == Nil) 
         throw new RuntimeException("props [email_domain_to_space_mappings] parse -> extract to Nil!")
@@ -5063,7 +5063,7 @@ object APIUtil extends MdcLoggable with CustomJsonFormats{
 
   val skipConsentScaForConsumerIdPairs: List[ConsumerIdPair] = {
     def extractor(str: String) = try {
-      val consumerIdPair =  json.parse(str).extract[List[ConsumerIdPair]]
+      val consumerIdPair =  json.parse(str).extractListAs[ConsumerIdPair]
       //The props value can be parsed to JNothing.
       if(str.nonEmpty && consumerIdPair == Nil) 
         throw new RuntimeException("props [skip_consent_sca_for_consumer_id_pairs] parse -> extract to Nil!")
@@ -5080,7 +5080,7 @@ object APIUtil extends MdcLoggable with CustomJsonFormats{
 
   val emailDomainToEntitlementMappings: List[EmailDomainToEntitlementMapping] = {
     def extractor(str: String) = try {
-      val emailDomainToEntitlementMappings =  json.parse(str).extract[List[EmailDomainToEntitlementMapping]]
+      val emailDomainToEntitlementMappings =  json.parse(str).extractListAs[EmailDomainToEntitlementMapping]
       //The props value can be parse to JNothing.
       if(str.nonEmpty && emailDomainToEntitlementMappings == Nil)
         throw new RuntimeException("props [email_domain_to_entitlement_mappings] parse -> extract to Nil!")

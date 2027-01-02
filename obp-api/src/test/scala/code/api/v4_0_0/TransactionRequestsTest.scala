@@ -170,18 +170,18 @@ class TransactionRequestsTest extends V400ServerSetup with DefaultUsers {
       val response = makePostRequest(request, write(postAgentJsonV510.copy(currency=fromAccount.currency)))
       val agentCashWithdrawalAgent = response.body.extractAs[AgentJsonV510]
 
-    {
-      val putAgentJsonV510  = PutAgentJsonV510(
-        is_pending_agent = false,
-        is_confirmed_agent = true
-      )
-      Entitlement.entitlement.vend.addEntitlement("", resourceUser1.userId, canUpdateAgentStatusAtAnyBank.toString)
-      val request = (v5_1_0_Request / "banks" / bankId.value / "agents"/ agentCashWithdrawalAgent.agent_id).PUT <@ user1
-      val response = makePutRequest(request, write(putAgentJsonV510))
-      response.code should equal(200)
-      response.body.extractAs[AgentJsonV510].is_pending_agent should equal(putAgentJsonV510.is_pending_agent)
-      response.body.extractAs[AgentJsonV510].is_confirmed_agent should equal(putAgentJsonV510.is_confirmed_agent)
-    }
+      {
+        val putAgentJsonV510  = PutAgentJsonV510(
+          is_pending_agent = false,
+          is_confirmed_agent = true
+        )
+        Entitlement.entitlement.vend.addEntitlement("", resourceUser1.userId, canUpdateAgentStatusAtAnyBank.toString)
+        val request = (v5_1_0_Request / "banks" / bankId.value / "agents"/ agentCashWithdrawalAgent.agent_id).PUT <@ user1
+        val response = makePutRequest(request, write(putAgentJsonV510))
+        response.code should equal(200)
+        response.body.extractAs[AgentJsonV510].is_pending_agent should equal(putAgentJsonV510.is_pending_agent)
+        response.body.extractAs[AgentJsonV510].is_confirmed_agent should equal(putAgentJsonV510.is_confirmed_agent)
+      }
     
       var transactionRequestBodySEPA = TransactionRequestBodySEPAJSON(bodyValue, IbanJson(counterpartySEPA.otherAccountSecondaryRoutingAddress), description, sharedChargePolicy)
 
@@ -213,8 +213,8 @@ class TransactionRequestsTest extends V400ServerSetup with DefaultUsers {
           cvv = cardJsonV500.cvv,
           card_number = cardJsonV500.card_number,
           name_on_card = cardJsonV500.name_on_card,
-          expiry_year = (cardJsonV500.expires_date.getYear+1900).toString,
-          expiry_month = (cardJsonV500.expires_date.getMonth+1).toString
+          expiry_year = cardJsonV500.expires_date.toInstant.atZone(java.time.ZoneId.systemDefault).getYear.toString,
+          expiry_month = cardJsonV500.expires_date.toInstant.atZone(java.time.ZoneId.systemDefault).getMonthValue.toString
         ),
         CounterpartyIdJson(counterpartyCounterparty.counterpartyId), 
         bodyValue, 
@@ -302,7 +302,7 @@ class TransactionRequestsTest extends V400ServerSetup with DefaultUsers {
 
         if (withChellenge) {
           And("We should have the INITIATED status in response body")
-          (getTransactionRequestResponse.body \ "transaction_requests" \ "status").extract[List[String]] should equal(List(TransactionRequestStatus.INITIATED.toString))
+          (getTransactionRequestResponse.body \ "transaction_requests" \ "status").extractListAs[String] should equal(List(TransactionRequestStatus.INITIATED.toString))
 
           And("Challenge should be not null, this is the no challenge scenario")
           (getTransactionRequestResponse.body \ "transaction_requests" \ "challenge").children.size should not equal (0)
@@ -311,7 +311,7 @@ class TransactionRequestsTest extends V400ServerSetup with DefaultUsers {
           (getTransactionRequestResponse.body \ "transaction_requests" \ "transaction_ids").children.headOption.map(_.values.toString).getOrElse("List()") should equal("List()")
         } else {
           And("We should have the COMPLETED status in response body")
-          (getTransactionRequestResponse.body \ "transaction_requests" \ "status").extract[List[String]] should equal(List(TransactionRequestStatus.COMPLETED.toString))
+          (getTransactionRequestResponse.body \ "transaction_requests" \ "status").extractListAs[String] should equal(List(TransactionRequestStatus.COMPLETED.toString))
 
           And("Challenge should be null, this is the no challenge scenario")
           (getTransactionRequestResponse.body \ "transaction_requests" \ "challenge").children.headOption.map(_.children.size).getOrElse(0) should equal(0)
@@ -728,7 +728,7 @@ class TransactionRequestsTest extends V400ServerSetup with DefaultUsers {
         And("the transaction request it saved is marked FAILED, not INITIATED")
         val getTransReqResponse = helper.makeGetTransReqRequest
         getTransReqResponse.code should equal(200)
-        (getTransReqResponse.body \ "transaction_requests" \ "status").extract[List[String]] should equal(
+        (getTransReqResponse.body \ "transaction_requests" \ "status").extractListAs[String] should equal(
           List(TransactionRequestStatus.FAILED.toString))
 
         And("the account balance is unchanged")
@@ -755,7 +755,7 @@ class TransactionRequestsTest extends V400ServerSetup with DefaultUsers {
         val response = helper.makeCreateTransReqRequestCounterparty
         response.code should equal(400)
         response.body.extractAs[ErrorMessage].message should include(extractErrorMessageCode(ChallengeRecipientNotFound))
-        (helper.makeGetTransReqRequest.body \ "transaction_requests" \ "status").extract[List[String]] should equal(
+        (helper.makeGetTransReqRequest.body \ "transaction_requests" \ "status").extractListAs[String] should equal(
           List(TransactionRequestStatus.FAILED.toString))
       }
     }
@@ -773,7 +773,7 @@ class TransactionRequestsTest extends V400ServerSetup with DefaultUsers {
         val response = helper.makeCreateTransReqRequestCounterparty
         response.code should equal(400)
         response.body.extractAs[ErrorMessage].message should include("OBP-35060")
-        (helper.makeGetTransReqRequest.body \ "transaction_requests" \ "status").extract[List[String]] should equal(
+        (helper.makeGetTransReqRequest.body \ "transaction_requests" \ "status").extractListAs[String] should equal(
           List(TransactionRequestStatus.FAILED.toString))
       }
     }
@@ -793,7 +793,7 @@ class TransactionRequestsTest extends V400ServerSetup with DefaultUsers {
       val refused = helper.makeCreateTransReqRequestCounterparty
 
       withClue(s"body ${refused.body}: ") { refused.code should equal(400) }
-      (helper.makeGetTransReqRequest.body \ "transaction_requests" \ "status").extract[List[String]] should equal(
+      (helper.makeGetTransReqRequest.body \ "transaction_requests" \ "status").extractListAs[String] should equal(
         List(TransactionRequestStatus.FAILED.toString))
     }
   }

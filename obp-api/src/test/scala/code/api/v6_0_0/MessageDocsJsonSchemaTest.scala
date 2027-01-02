@@ -116,7 +116,7 @@ class MessageDocsJsonSchemaTest extends V600ServerSetup {
       messagesType shouldBe Some("array")
       
       And("Each message should have required structure")
-      val messages = (json \ "properties" \ "messages" \ "items").extract[List[JValue]]
+      val messages = (json \ "properties" \ "messages" \ "items").extractListAs[JValue]
       messages should not be empty
       
       // Check first message has expected fields
@@ -225,15 +225,15 @@ class MessageDocsJsonSchemaTest extends V600ServerSetup {
       
       And("Schemas should indicate required fields")
       val json = response.body.extractAs[JValue]
-      val messages = (json \ "properties" \ "messages" \ "items").extract[List[JValue]]
+      val messages = (json \ "properties" \ "messages" \ "items").extractListAs[JValue]
       
       messages.foreach { message =>
         val outboundSchema = (message \ "outbound_schema").extractAs[JObject]
         val inboundSchema = (message \ "inbound_schema").extractAs[JObject]
         
         // Check if required fields are present (they may or may not be required depending on the case class)
-        val outboundRequired = (outboundSchema \ "required").extractOpt[List[String]]
-        val inboundRequired = (inboundSchema \ "required").extractOpt[List[String]]
+        val outboundRequired = (outboundSchema \ "required").extractOptListAs[String]
+        val inboundRequired = (inboundSchema \ "required").extractOptListAs[String]
         
         // At minimum, the structure should be present
         outboundSchema should not be null
@@ -251,7 +251,7 @@ class MessageDocsJsonSchemaTest extends V600ServerSetup {
 
       And("Process names should follow obp.methodName pattern")
       val json = response.body.extractAs[JValue]
-      val messages = (json \ "properties" \ "messages" \ "items").extract[List[JValue]]
+      val messages = (json \ "properties" \ "messages" \ "items").extractListAs[JValue]
 
       messages.foreach { message =>
         val process = (message \ "process").extractAs[String]
@@ -293,7 +293,7 @@ class MessageDocsJsonSchemaTest extends V600ServerSetup {
       }
 
       And("$ref references should resolve correctly within the schema")
-      val messages = (response.body \ "properties" \ "messages" \ "items").extract[List[JValue]]
+      val messages = (response.body \ "properties" \ "messages" \ "items").extractListAs[JValue]
       val firstMessage = messages.head
       val outboundRef = (firstMessage \ "outbound_schema" \ "$ref").extractOptAs[String]
       outboundRef shouldBe defined

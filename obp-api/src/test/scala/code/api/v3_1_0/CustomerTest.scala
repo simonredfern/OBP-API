@@ -407,8 +407,8 @@ class CustomerTest extends V310ServerSetup  with PropsReset{
   }
 
   // A Role at bank A must not update, or read, a customer of bank B through bank A's path
-  feature("Update a Customer v3.1.0 - customer at another bank than the one in the path") {
-    scenario("Every Update Customer endpoint refuses a customer of another bank", ApiEndpoint4, ApiEndpoint5,
+  Feature("Update a Customer v3.1.0 - customer at another bank than the one in the path") {
+    Scenario("Every Update Customer endpoint refuses a customer of another bank", ApiEndpoint4, ApiEndpoint5,
       ApiEndpoint6, ApiEndpoint7, ApiEndpoint8, ApiEndpoint9, ApiEndpoint10, ApiEndpoint11, VersionOfApi) {
       val bankA = testBankId1.value
       val bankB = testBankId2.value

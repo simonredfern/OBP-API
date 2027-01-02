@@ -163,7 +163,7 @@ class BerlinGroupV13PaymentCancellationTest extends BerlinGroupServerSetupV1_3 w
     /** Berlin Group 1.3.12, chapter 14.11.2: "The addressed payment is not cancellable", with HTTP 405. */
     def saysNotCancellable(answered: APIResponse): Unit = withClue(s"body ${answered.body}: ") {
       answered.code should equal(405)
-      val error = answered.body.extract[JSONFactory_BERLIN_GROUP_1_3.ErrorMessagesBG].tppMessages.head
+      val error = answered.body.extractAs[JSONFactory_BERLIN_GROUP_1_3.ErrorMessagesBG].tppMessages.head
       error.code should equal("CANCELLATION_INVALID")
       error.text should include("OBP-40023")
     }

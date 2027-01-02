@@ -118,11 +118,11 @@ class JSONFactory1_4_0TypedBodyTest extends AnyFeatureSpec
         TypedBodyExample("gh.29.uk", Some("A bank"), None, List(TypedBodyItem("1", None))))
 
       Then("the plain fields are required and the optional ones are not")
-      (schema \ "required").extract[List[String]] shouldBe List("bank_id", "items")
+      (schema \ "required").extractListAs[String] shouldBe List("bank_id", "items")
       (schema \ "properties" \ "full_name" \ "type").extractAs[String] shouldBe "string"
 
       And("the same rule applies to the items of a list")
-      (schema \ "properties" \ "items" \ "items" \ "required").extract[List[String]] shouldBe List("id")
+      (schema \ "properties" \ "items" \ "items" \ "required").extractListAs[String] shouldBe List("id")
     }
 
     Scenario("No field of an example written as JSON text is required") {

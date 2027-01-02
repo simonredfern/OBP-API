@@ -27,6 +27,7 @@ TESOBE (http://www.tesobe.com/)
 
 package code.api.dynamic.entity.query
 
+import org.scalatest.EitherValues._
 import com.openbankproject.commons.model.enums.DynamicEntityFieldType
 import org.json4s.JsonAST.JObject
 import org.scalatest.flatspec.AnyFlatSpec
@@ -76,12 +77,12 @@ class JoinQuerySpec extends AnyFlatSpec with Matchers {
   // ----- parser: join clauses -----
 
   "QueryParamParser" should "parse obp_exists with no predicate (has-any)" in {
-    val Right((_, joins, _, _)) = QueryParamParser.parse(params("obp_exists[Contract]" -> ""))
+    val (_, joins, _, _) = QueryParamParser.parse(params("obp_exists[Contract]" -> "")).value
     joins shouldBe List(RawJoin(Quantifier.Exists, "Contract", None, Nil))
   }
 
   it should "parse obp_not_exists distinctly from obp_exists" in {
-    val Right((_, joins, _, _)) = QueryParamParser.parse(params("obp_not_exists[Contract]" -> ""))
+    val (_, joins, _, _) = QueryParamParser.parse(params("obp_not_exists[Contract]" -> "")).value
     joins shouldBe List(RawJoin(Quantifier.NotExists, "Contract", None, Nil))
   }
 
@@ -90,19 +91,19 @@ class JoinQuerySpec extends AnyFlatSpec with Matchers {
     val query = org.http4s.Query.unsafeFromString("obp_not_exists[Contract]&obp_exists[Partner]")
     val multi = query.multiParams.map { case (k, vs) => k -> vs.toList }
     multi("obp_not_exists[Contract]") shouldBe Nil
-    val Right((_, joins, _, _)) = QueryParamParser.parse(multi)
+    val (_, joins, _, _) = QueryParamParser.parse(multi).value
     joins should contain theSameElementsAs List(
       RawJoin(Quantifier.NotExists, "Contract", None, Nil),
       RawJoin(Quantifier.Exists, "Partner", None, Nil))
   }
 
   it should "parse a nested predicate reusing the filter grammar" in {
-    val Right((_, joins, _, _)) = QueryParamParser.parse(params("obp_exists[Contract]" -> "filter[active]=eq:true"))
+    val (_, joins, _, _) = QueryParamParser.parse(params("obp_exists[Contract]" -> "filter[active]=eq:true")).value
     joins shouldBe List(RawJoin(Quantifier.Exists, "Contract", None, List(Filter("active", FilterOp.Eq, List("true")))))
   }
 
   it should "parse via: plus a nested predicate (semicolon-separated)" in {
-    val Right((_, joins, _, _)) = QueryParamParser.parse(params("obp_exists[Contract]" -> "via:buyer_id;filter[status]=eq:signed"))
+    val (_, joins, _, _) = QueryParamParser.parse(params("obp_exists[Contract]" -> "via:buyer_id;filter[status]=eq:signed")).value
     joins shouldBe List(RawJoin(Quantifier.Exists, "Contract", Some("buyer_id"), List(Filter("status", FilterOp.Eq, List("signed")))))
   }
 
@@ -113,9 +114,9 @@ class JoinQuerySpec extends AnyFlatSpec with Matchers {
   // ----- parser: nullary value-absence operators -----
 
   it should "parse is_null / not_set with no operand" in {
-    val Right((f1, _, _, _)) = QueryParamParser.parse(params("obp_filter[tier]" -> "is_null"))
+    val (f1, _, _, _) = QueryParamParser.parse(params("obp_filter[tier]" -> "is_null")).value
     f1 shouldBe List(Filter("tier", FilterOp.IsNull, Nil))
-    val Right((f2, _, _, _)) = QueryParamParser.parse(params("obp_filter[tier]" -> "not_set"))
+    val (f2, _, _, _) = QueryParamParser.parse(params("obp_filter[tier]" -> "not_set")).value
     f2 shouldBe List(Filter("tier", FilterOp.NotSet, Nil))
   }
 
@@ -154,7 +155,7 @@ class JoinQuerySpec extends AnyFlatSpec with Matchers {
     unindexedReferenceFields = Map("partner_id" -> "Partner"))
 
   it should "name the unindexed child reference field instead of claiming no reference is declared" in {
-    val Left(err) = planJoin(RawJoin(Quantifier.Exists, "Contract", None, Nil), contractUnindexedEdge)
+    val err = planJoin(RawJoin(Quantifier.Exists, "Contract", None, Nil), contractUnindexedEdge).left.value
     err.message should include ("via 'partner_id'")
     err.message should include ("'partner_id' on 'Contract' is typed 'reference:Partner'")
     err.message should include ("not declared \"indexed\": true")
@@ -162,38 +163,38 @@ class JoinQuerySpec extends AnyFlatSpec with Matchers {
   }
 
   it should "name the unindexed child reference field when via: points at it" in {
-    val Left(err) = planJoin(RawJoin(Quantifier.Exists, "Contract", Some("partner_id"), Nil), contractUnindexedEdge)
+    val err = planJoin(RawJoin(Quantifier.Exists, "Contract", Some("partner_id"), Nil), contractUnindexedEdge).left.value
     err.message should include ("'partner_id' on 'Contract'")
     err.message should include ("not declared \"indexed\": true")
   }
 
   it should "name the unindexed parent reference field for a parent -> child edge" in {
     val childNoEdges = JoinTargetInfo(Map("active" -> FieldSpec(DynamicEntityFieldType.boolean, "scalar")), Map.empty)
-    val Left(err) = QueryPlanner.plan(Nil, List(RawJoin(Quantifier.NotExists, "Contract", None, Nil)), Nil, Page.empty,
+    val err = QueryPlanner.plan(Nil, List(RawJoin(Quantifier.NotExists, "Contract", None, Nil)), Nil, Page.empty,
       "Partner", partnerIndexed, Map.empty, childInfoOf(Map("Contract" -> childNoEdges)),
-      parentUnindexedReferenceFields = Map("favourite_contract" -> "Contract"))
+      parentUnindexedReferenceFields = Map("favourite_contract" -> "Contract")).left.value
     err.message should include ("'favourite_contract' on 'Partner' is typed 'reference:Contract'")
     err.message should include ("not declared \"indexed\": true")
   }
 
   it should "list every unindexed reference field when more than one could be the edge" in {
     val twoUnindexed = contractUnindexedEdge.copy(unindexedReferenceFields = Map("buyer_id" -> "Partner", "seller_id" -> "Partner"))
-    val Left(err) = planJoin(RawJoin(Quantifier.Exists, "Contract", None, Nil), twoUnindexed)
+    val err = planJoin(RawJoin(Quantifier.Exists, "Contract", None, Nil), twoUnindexed).left.value
     err.message should include ("'buyer_id' on 'Contract'")
     err.message should include ("'seller_id' on 'Contract'")
     err.message should include ("via:<field>")
   }
 
   it should "reject a join from a parent that has no indexed fields at all, saying so" in {
-    val Left(err) = QueryPlanner.plan(Nil, List(RawJoin(Quantifier.Exists, "Contract", None, Nil)), Nil, Page.empty,
-      "Partner", Map.empty, Map.empty, childInfoOf(Map("Contract" -> contractSingleEdge)))
+    val err = QueryPlanner.plan(Nil, List(RawJoin(Quantifier.Exists, "Contract", None, Nil)), Nil, Page.empty,
+      "Partner", Map.empty, Map.empty, childInfoOf(Map("Contract" -> contractSingleEdge))).left.value
     err.message should include ("Cannot join from 'Partner'")
     err.message should include ("no SQL projection")
   }
 
   it should "keep the generic message when no reference of any kind links the entities" in {
     val unrelated = JoinTargetInfo(Map("active" -> FieldSpec(DynamicEntityFieldType.boolean, "scalar")), Map.empty)
-    val Left(err) = planJoin(RawJoin(Quantifier.Exists, "Contract", None, Nil), unrelated)
+    val err = planJoin(RawJoin(Quantifier.Exists, "Contract", None, Nil), unrelated).left.value
     err.message should include ("no declared reference")
   }
 

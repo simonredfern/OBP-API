@@ -60,7 +60,7 @@ object MSsqlStoredProcedureBuilder {
   }
 
   def main(args: Array[String]): Unit = {
-    commonMethodNames// do not delete this line, it is to modify "MappedWebUiPropsProvider", to avoid access DB cause dataSource not found exception
+    useWebUiPropsWithoutDatabase()
     // Boot.scala set default TimeZone, So here need also fix the TimeZone to make example Date is a fix value,
     // not affect by local TimeZone.
     TimeZone.setDefault(TimeZone.getTimeZone("UTC"))

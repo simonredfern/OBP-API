@@ -180,7 +180,7 @@ class ConsumerRedirectUrlValidationTest extends V510ServerSetup {
       Entitlement.entitlement.vend.addEntitlement("", resourceUser1.userId, canGetOidcClient.toString)
       val response = makeGetRequest((v6_0_0 / "oidc" / "clients" / key).GET <@ (user1))
       response.code should equal(200)
-      (response.body \ "redirect_uris").extract[List[String]] should equal(List("https://app.example.com/cb"))
+      (response.body \ "redirect_uris").extractListAs[String] should equal(List("https://app.example.com/cb"))
     }
   }
 }

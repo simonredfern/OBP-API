@@ -93,7 +93,7 @@ class AccountNumberAssignmentTest extends V400ServerSetup with DefaultUsers {
   private def v6RoutingsOf(accountId: String): List[AccountRoutingJsonV121] = {
     val response = makeGetRequest((baseRequest / "obp" / "v6.0.0" / "my" / "banks" / testBankId1.value / "accounts" / accountId / "account").GET <@ (user1))
     response.code should equal(200)
-    (response.body \ "account_routings").extract[List[AccountRoutingJsonV121]]
+    (response.body \ "account_routings").extractListAs[AccountRoutingJsonV121]
   }
   private def v6NumbersOf(accountId: String) = v6RoutingsOf(accountId).filter(_.scheme == "ACCOUNT_NUMBER")
 

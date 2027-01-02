@@ -162,7 +162,7 @@ object SandboxServer {
     var ready      = false
     while (!ready && System.currentTimeMillis() < deadline) {
       try {
-        val conn = new java.net.URL(url).openConnection().asInstanceOf[java.net.HttpURLConnection]
+        val conn = java.net.URI.create(url).toURL.openConnection().asInstanceOf[java.net.HttpURLConnection]
         conn.setConnectTimeout(intervalMs.toInt)
         conn.setReadTimeout(intervalMs.toInt)
         conn.connect()

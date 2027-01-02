@@ -1,5 +1,6 @@
 package code.bankconnectors
 
+import com.openbankproject.commons.util.ClassTagExtraction.*
 import code.api.util.OptionalFieldSerializer
 import com.openbankproject.commons.model._
 import org.json4s.Formats
@@ -29,9 +30,9 @@ class ConnectorRowJsonRoundTripTest extends code.setup.ServerSetupWithTestData {
   override implicit val formats: Formats = LocalMappedConnector.formats
 
   /** Exactly what deleteIgnoreFields does: decompose, then extract as the commons payload type. */
-  private def roundTrip[T <: AnyRef : Manifest](row: AnyRef): T = {
+  private def roundTrip[T <: AnyRef : scala.reflect.ClassTag](row: AnyRef): T = {
     val json = OptionalFieldSerializer.toIgnoreFieldJson(row, row.getClass)
-    json.extract[T]
+    json.extractAs[T]
   }
 
   Feature("a row a connector returns re-extracts as its commons type") {

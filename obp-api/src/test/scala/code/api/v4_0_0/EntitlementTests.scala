@@ -47,13 +47,13 @@ import org.scalatest.Tag
 
 class EntitlementTests extends V400ServerSetup with DefaultUsers {
 
-   override def beforeAll(): Unit = {
-     super.beforeAll()
-   }
+  override def beforeAll(): Unit = {
+    super.beforeAll()
+  }
 
-   override def afterAll(): Unit = {
-     super.afterAll()
-   }
+  override def afterAll(): Unit = {
+    super.afterAll()
+  }
 
   /**
     * Test tags
@@ -109,9 +109,9 @@ class EntitlementTests extends V400ServerSetup with DefaultUsers {
       Then("We should get a 403")
 
       val r = responseGet
-    r.code should equal(403)
-    r.body.extractAs[ErrorMessage].message contains(CanGetEntitlementsForOneBank.toString()) should be (true)
-    r.body.extractAs[ErrorMessage].message contains(CanGetEntitlementsForAnyBank.toString) should be (true)
+      r.code should equal(403)
+      r.body.extractAs[ErrorMessage].message contains(CanGetEntitlementsForOneBank.toString()) should be (true)
+      r.body.extractAs[ErrorMessage].message contains(CanGetEntitlementsForAnyBank.toString) should be (true)
     }
 
     Scenario("We try to get entitlements with CanGetEntitlementsForOneBank role - getEntitlementsForBank", ApiEndpoint2, VersionOfApi) {
@@ -122,8 +122,8 @@ class EntitlementTests extends V400ServerSetup with DefaultUsers {
       val responseGet = makeGetRequest(requestGet)
       Then("We should get a 200")
       val r = responseGet
-    r.body.extractAs[EntitlementsJsonV400]
-    r.code should equal(200)
+      r.body.extractAs[EntitlementsJsonV400]
+      r.code should equal(200)
     }
 
     Scenario("We try to get entitlements with CanGetEntitlementsForAnyBank role - getEntitlementsForBank", ApiEndpoint2, VersionOfApi) {
@@ -134,8 +134,8 @@ class EntitlementTests extends V400ServerSetup with DefaultUsers {
       val responseGet = makeGetRequest(requestGet)
       Then("We should get a 200")
       val r = responseGet
-    r.body.extractAs[EntitlementsJsonV400]
-    r.code should equal(200)
+      r.body.extractAs[EntitlementsJsonV400]
+      r.code should equal(200)
     }
 
     Scenario("We try to - createUserWithRoles - not roles, only grant the roles the login user has ", ApiEndpoint3, VersionOfApi) {
@@ -152,8 +152,8 @@ class EntitlementTests extends V400ServerSetup with DefaultUsers {
       val responseGet = makePostRequest(requestGet, write(postJson))
       Then("We should get a 200")
       val r = responseGet
-    r.code should equal(400)
-    r.body.toString contains (EntitlementCannotBeGranted) shouldBe(true)
+      r.code should equal(400)
+      r.body.toString contains (EntitlementCannotBeGranted) shouldBe(true)
     }
 
     Scenario("We try to - createUserWithRoles - wrong user provider ", ApiEndpoint3, VersionOfApi) {
@@ -170,8 +170,8 @@ class EntitlementTests extends V400ServerSetup with DefaultUsers {
       val responseGet = makePostRequest(requestGet, write(postJson))
       Then("We should get a 200")
       val r = responseGet
-    r.code should equal(400)
-    r.body.toString contains (InvalidUserProvider) shouldBe(true)
+      r.code should equal(400)
+      r.body.toString contains (InvalidUserProvider) shouldBe(true)
     }
     
     Scenario("We try to - createUserWithRoles", ApiEndpoint3, VersionOfApi) {
@@ -190,9 +190,9 @@ class EntitlementTests extends V400ServerSetup with DefaultUsers {
       val responseGet = makePostRequest(requestGet, write(postJson))
       Then("We should get a 200")
       val r = responseGet
-    val entitlements = r.body.extractAs[EntitlementsJsonV400]
-    r.code should equal(201)
-    entitlements.list.length should be (2)
+      val entitlements = r.body.extractAs[EntitlementsJsonV400]
+      r.code should equal(201)
+      entitlements.list.length should be (2)
     }
   }
 

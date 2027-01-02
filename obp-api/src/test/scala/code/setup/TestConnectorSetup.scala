@@ -69,7 +69,7 @@ trait TestConnectorSetup {
     account
   }
 
-  final protected def createBanks() : Traversable[Bank] = {
+  final protected def createBanks() : Iterable[Bank] = {
     val defaultBank = createBank(APIUtil.defaultBankId)
     val banks = for{i <- 0 until 4} yield {
       if (i==3) createBank("testBankWithoutBranches") else createBank("testBank"+i)
@@ -87,7 +87,7 @@ trait TestConnectorSetup {
     * 4th: for each account create the account access. 
     * 
     */
-  final protected def createAccountRelevantResources(user: User, banks : Traversable[Bank]) : Traversable[BankAccount] = {
+  final protected def createAccountRelevantResources(user: User, banks : Iterable[Bank]) : Iterable[BankAccount] = {
     val testAccountCurrency = "EUR"
     val accounts = banks.flatMap(bank => {
       for { i <- 0 until 2 } yield {
@@ -118,7 +118,7 @@ trait TestConnectorSetup {
     accounts
   }
 
-  final protected def createTransactions(accounts : Traversable[BankAccount]): List[Transaction] = {
+  final protected def createTransactions(accounts : Iterable[BankAccount]): List[Transaction] = {
     val NUM_TRANSACTIONS = 10
 
     val transactions = accounts.map(account => {
@@ -163,7 +163,7 @@ trait TestConnectorSetup {
     transactions.flatten.map(_._1).flatten.toList
   }
   
-  final protected def createTransactionRequests(accounts : Traversable[BankAccount]) = {
+  final protected def createTransactionRequests(accounts : Iterable[BankAccount]) = {
     val NUM_TRANSACTIONS = 10
 
     accounts.foreach(account => {

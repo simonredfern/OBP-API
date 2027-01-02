@@ -131,9 +131,9 @@ class ApiProductAttributeTest extends V600ServerSetup {
     }
   }
 
-  feature(s"Update Api Product Attribute - $VersionOfApi") {
+  Feature(s"Update Api Product Attribute - $VersionOfApi") {
 
-    scenario("An attribute of another bank is not changed or moved, and answers 404", VersionOfApi, ApiEndpoint2) {
+    Scenario("An attribute of another bank is not changed or moved, and answers 404", VersionOfApi, ApiEndpoint2) {
       val otherBankCode = newProductCode()
       createProduct(testBankId2.value, otherBankCode)
       val attributeId = createAttribute(testBankId2.value, otherBankCode)
@@ -150,7 +150,7 @@ class ApiProductAttributeTest extends V600ServerSetup {
       kept.value should equal("gold")
     }
 
-    scenario("An unknown attribute id answers 404 and creates nothing", VersionOfApi, ApiEndpoint2) {
+    Scenario("An unknown attribute id answers 404 and creates nothing", VersionOfApi, ApiEndpoint2) {
       val code = newProductCode()
       createProduct(testBankId1.value, code)
       grant(testBankId1.value, CanUpdateApiProductAttribute.toString)
@@ -162,7 +162,7 @@ class ApiProductAttributeTest extends V600ServerSetup {
         .openOrThrowException("attributes") should equal(Nil)
     }
 
-    scenario("An attribute of the bank and API product in the path is updated", VersionOfApi, ApiEndpoint2) {
+    Scenario("An attribute of the bank and API product in the path is updated", VersionOfApi, ApiEndpoint2) {
       val code = newProductCode()
       createProduct(testBankId1.value, code)
       val attributeId = createAttribute(testBankId1.value, code)
@@ -176,9 +176,9 @@ class ApiProductAttributeTest extends V600ServerSetup {
   }
 
   // getApiProductsIsPublic is true by default, so these GETs need no login
-  feature(s"Get Api Products without a login - $VersionOfApi") {
+  Feature(s"Get Api Products without a login - $VersionOfApi") {
 
-    scenario("An anonymous caller can read the products, a product and an attribute", VersionOfApi, ApiEndpoint3, ApiEndpoint4, ApiEndpoint5) {
+    Scenario("An anonymous caller can read the products, a product and an attribute", VersionOfApi, ApiEndpoint3, ApiEndpoint4, ApiEndpoint5) {
       val code = newProductCode()
       createProduct(testBankId1.value, code)
       val attributeId = createAttribute(testBankId1.value, code)
@@ -197,9 +197,9 @@ class ApiProductAttributeTest extends V600ServerSetup {
     }
   }
 
-  feature(s"Get Api Product Attribute - $VersionOfApi") {
+  Feature(s"Get Api Product Attribute - $VersionOfApi") {
 
-    scenario("An attribute of another bank is not shown, and answers 404", VersionOfApi, ApiEndpoint5) {
+    Scenario("An attribute of another bank is not shown, and answers 404", VersionOfApi, ApiEndpoint5) {
       val otherBankCode = newProductCode()
       createProduct(testBankId2.value, otherBankCode)
       val attributeId = createAttribute(testBankId2.value, otherBankCode)
@@ -211,7 +211,7 @@ class ApiProductAttributeTest extends V600ServerSetup {
       response.body.extractAs[ErrorMessage].message should startWith(ApiProductAttributeNotFound)
     }
 
-    scenario("An attribute of another API product of the same bank is not shown, and answers 404", VersionOfApi, ApiEndpoint5) {
+    Scenario("An attribute of another API product of the same bank is not shown, and answers 404", VersionOfApi, ApiEndpoint5) {
       val code1 = newProductCode()
       val code2 = newProductCode()
       createProduct(testBankId1.value, code1)

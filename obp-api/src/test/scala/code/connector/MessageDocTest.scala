@@ -27,6 +27,7 @@ TESOBE (http://www.tesobe.com/)
 
 package code.connector
 
+import com.openbankproject.commons.util.ClassTagExtraction.*
 import org.json4s._
 import code.api.v2_2_0.JSONFactory220.MessageDocJson
 import code.api.v2_2_0.Http4s220.Implementations2_2_0
@@ -71,7 +72,7 @@ class MessageDocTest extends V220ServerSetup with DefaultUsers {
 
 
       noException should be thrownBy {
-        val jsons = value.extract[List[MessageDocJson]]
+        val jsons = value.extractListAs[MessageDocJson]
         jsons.map(it => getInOutBound(it.process, it.example_outbound_message, it.example_inbound_message))
       }
 

@@ -27,6 +27,7 @@ TESOBE (http://www.tesobe.com/)
 
 package code.api.berlin.group.v1_3
 
+import com.openbankproject.commons.util.ClassTagExtraction.*
 import code.api.util.APIUtil.HTTPParam
 import code.api.util.APIUtil.OAuth._
 import code.api.util.{BerlinGroupCheck, CallContext}
@@ -239,7 +240,7 @@ class BerlinGroupV13HeaderChecksTest extends BerlinGroupServerSetupV1_3 {
       setPropsValues("berlin_group_require_consent_id_for_ais" -> "true")
       val response = makeGetRequest((V1_3_BG / "accounts").GET <@ (user1), List(RequestIdHeader -> UUID.randomUUID().toString))
       response.code should equal(400)
-      val message = response.body.extract[JSONFactory_BERLIN_GROUP_1_3.ErrorMessagesBG].tppMessages.head
+      val message = response.body.extractAs[JSONFactory_BERLIN_GROUP_1_3.ErrorMessagesBG].tppMessages.head
       message.code should equal("FORMAT_ERROR")
       message.text should include(ConsentIdHeader)
     }
@@ -309,7 +310,7 @@ class BerlinGroupV13HeaderChecksTest extends BerlinGroupServerSetupV1_3 {
       setPropsValues("berlin_group_require_psu_ip_address" -> "true")
       val response = makePostRequest((V1_3_BG / "consents").POST <@ (user1), "{}", otherHeaders.toList)
       response.code should equal(400)
-      val message = response.body.extract[JSONFactory_BERLIN_GROUP_1_3.ErrorMessagesBG].tppMessages.head
+      val message = response.body.extractAs[JSONFactory_BERLIN_GROUP_1_3.ErrorMessagesBG].tppMessages.head
       message.code should equal("FORMAT_ERROR")
       message.text should include(PsuIpAddressHeader)
     }

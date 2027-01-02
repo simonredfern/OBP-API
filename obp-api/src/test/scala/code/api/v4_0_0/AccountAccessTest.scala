@@ -170,7 +170,7 @@ class AccountAccessTest extends V400ServerSetup {
         val response = makePostRequest(request, write(postCreateUserJson))
         Then("We should get a 201 and check the response body")
         response.code should equal(201)
-        val views = response.body.extract[List[ViewJsonV300]]
+        val views = response.body.extractListAs[ViewJsonV300]
         views.length
       }
     }

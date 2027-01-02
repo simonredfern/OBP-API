@@ -310,7 +310,7 @@ class AccountTest extends V400ServerSetup {
 
       Then("We should get a 200 and check the response body")
       response.code should equal(200)
-      response.body.extract[List[BasicAccountJSON]].length should be (2)
+      response.body.extractListAs[BasicAccountJSON].length should be (2)
 
       Then(s"We call $ApiEndpoint1 to get the account back with correct parameters")
       val request1 = (v4_0_0_Request /"banks" / testBankId/ "accounts").GET <@ (user1) <<? (List(("OVERDRAFT_START_DATE","2012-04-23")))
@@ -318,7 +318,7 @@ class AccountTest extends V400ServerSetup {
 
       Then("We should get a 200 and check the response body")
       response1.code should equal(200)
-      response1.body.extract[List[BasicAccountJSON]].length should be (1)
+      response1.body.extractListAs[BasicAccountJSON].length should be (1)
 
       Then(s"We call $ApiEndpoint1 to get the account back with wrong parameters")
       val request2 = (v4_0_0_Request /"banks" / testBankId/ "accounts").GET <@ (user1) <<? (List(("OVERDRAFT_START_DATE1","2012-04-23")))
@@ -326,7 +326,7 @@ class AccountTest extends V400ServerSetup {
 
       Then("We should get a 200 and check the response body")
       response2.code should equal(200)
-      response2.body.extract[List[BasicAccountJSON]].length should be (0)
+      response2.body.extractListAs[BasicAccountJSON].length should be (0)
 
     }
   }

@@ -186,7 +186,7 @@ object MapperViews extends Views with MdcLoggable {
   }
   // TODO Accept the whole view as a parameter so we don't have to select it here.
   def grantAccessToCustomView(bankIdAccountIdViewId: BankIdAccountIdViewId, user: User): Box[View] = {
-    logger.debug(s"addPermission says viewUID is $bankIdAccountIdViewId user is $user")
+    logger.debug(s"addPermission says viewUID is $bankIdAccountIdViewId user_id is ${user.userId}")
     val viewId = bankIdAccountIdViewId.viewId.value
     val bankId = bankIdAccountIdViewId.bankId.value
     val accountId = bankIdAccountIdViewId.accountId.value
@@ -431,7 +431,7 @@ object MapperViews extends Views with MdcLoggable {
   }
   
   def createViewIdByName(name: String) = {
-    name.replaceAllLiterally(" ", "").toLowerCase
+    name.replace(" ", "").toLowerCase
   }
   /*
   Create View based on the Specification (name, alias behavior, what fields can be seen, actions are allowed etc. )

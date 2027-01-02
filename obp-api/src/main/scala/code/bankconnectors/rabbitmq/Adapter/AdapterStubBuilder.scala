@@ -77,7 +77,7 @@ object AdapterStubBuilder {
     case other => other.getTypeName
   }
 
-  commonMethodNames// do not delete this line, it is to modify "MappedWebUiPropsProvider", to avoid access DB cause dataSource not found exception
+  useWebUiPropsWithoutDatabase()
   object StatusSerializer extends Serializer[Status] {
 
     override def deserialize(implicit format: Formats): PartialFunction[(TypeInfo, JValue), Status] = Functions.doNothing

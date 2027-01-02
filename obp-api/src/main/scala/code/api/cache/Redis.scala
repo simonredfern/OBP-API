@@ -66,8 +66,8 @@ object Redis extends MdcLoggable {
   poolConfig.setTestOnBorrow(true)
   poolConfig.setTestOnReturn(false)
   poolConfig.setTestWhileIdle(true)
-  poolConfig.setMinEvictableIdleTimeMillis(30*60*1000)
-  poolConfig.setTimeBetweenEvictionRunsMillis(30*60*1000)
+  poolConfig.setMinEvictableIdleTime(java.time.Duration.ofMinutes(30))
+  poolConfig.setTimeBetweenEvictionRuns(java.time.Duration.ofMinutes(30))
   poolConfig.setNumTestsPerEvictionRun(3)
   poolConfig.setBlockWhenExhausted(true)
 

@@ -265,7 +265,7 @@ class GateyTest extends V600ServerSetup {
       operationIds.toSet should equal(Set("GATEYv1-getRoot", "GATEYv1-getCaller"))
       Then("Gatey's errors are given as Gatey wrote them, without OBP-API's own")
       val root = (docs.body \ "resource_docs").children.find(doc => (doc \ "operation_id").extractAs[String] == "GATEYv1-getRoot").get
-      (root \ "error_response_bodies").extract[List[String]] should equal(List("GATEY-10001: No token."))
+      (root \ "error_response_bodies").extractListAs[String] should equal(List("GATEY-10001: No token."))
 
       val openApi = makeGetRequest((v7 / "resource-docs" / "GATEYv1" / "openapi").GET)
       openApi.code should equal(200)

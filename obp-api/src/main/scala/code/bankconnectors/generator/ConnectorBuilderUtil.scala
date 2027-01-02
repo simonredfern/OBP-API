@@ -65,8 +65,12 @@ object ConnectorBuilderUtil {
   }
   
   
-  // rewrite method code.webuiprops.MappedWebUiPropsProvider#getWebUiPropsValue, avoid access DB cause dataSource not found exception
-  {
+  /**
+   * The builders run without a database. This rewrites code.webuiprops.MappedWebUiPropsProvider#getWebUiPropsValue to return "", so that reading a Web UI prop does not fail with "dataSource not found". It runs once, the first time this object is used, and a builder calls it by name before it starts.
+   */
+  def useWebUiPropsWithoutDatabase(): Unit = webUiPropsWithoutDatabase
+
+  private lazy val webUiPropsWithoutDatabase: Unit = {
     import javassist.ClassPool
     val pool = ClassPool.getDefault
     //NOTE: MEMORY_USER this ctClass will be cached in ClassPool, it may load too many classes into heap. 
@@ -76,6 +80,8 @@ object ConnectorBuilderUtil {
     ctClass.toClass
     // if(ctClass != null) ctClass.detach()
   }
+
+  useWebUiPropsWithoutDatabase()
 
   /**
    * //def getAdapterInfo(callContext: Option[CallContext]) : Future[Box[(InboundAdapterInfoInternal, Option[CallContext])]] = ??? 

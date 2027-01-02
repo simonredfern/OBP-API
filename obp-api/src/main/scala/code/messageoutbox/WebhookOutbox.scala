@@ -27,6 +27,7 @@ TESOBE (http://www.tesobe.com/)
 
 package code.messageoutbox
 
+import com.openbankproject.commons.util.ClassTagExtraction.*
 import java.nio.charset.StandardCharsets
 import java.security.interfaces.{RSAPrivateKey, RSAPublicKey}
 import java.util.concurrent.TimeUnit
@@ -152,7 +153,7 @@ object WebhookOutbox extends MdcLoggable {
   /** The reply a row last got, if it got one. */
   def lastReply(row: MessageOutbox): Option[OutboxWebhookReply] =
     Option(row.lastReplyJson).filter(_.trim.nonEmpty)
-      .flatMap(json => Try(Serialization.read[OutboxWebhookReply](json)).toOption)
+      .flatMap(json => Try(readAs[OutboxWebhookReply](json)).toOption)
 
   private lazy val client: OkHttpClient = new OkHttpClient.Builder()
     .dns(WebhookUrlCheck.deliveryDns)
@@ -172,7 +173,7 @@ object WebhookOutbox extends MdcLoggable {
     // Another instance's relay may have claimed it first; then it is theirs to send.
     if (MessageOutbox.claimForDelivery(read)) {
       val row = MessageOutbox.findById(read.id).openOrThrowException("claimed row")
-      val url = Try(Serialization.read[OutboxWebhookMetadata](row.metadataJson).url).toOption.getOrElse("")
+      val url = Try(readAs[OutboxWebhookMetadata](row.metadataJson).url).toOption.getOrElse("")
       WebhookUrlCheck.problem(url) match {
         case Some(problem) => giveUp(row, row.lastReplyJson, s"The url is refused: $problem")
         case None => post(row, url)

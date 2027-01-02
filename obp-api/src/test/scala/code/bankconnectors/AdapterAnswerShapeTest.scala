@@ -50,9 +50,9 @@ class AdapterAnswerShapeTest extends AnyFeatureSpec with Matchers {
   private def answer(data: String) = s"""{$envelope, "data": $data}"""
 
   private def bankDeviations(data: String) =
-    AdapterAnswerShape.deviations[InBoundGetBank](JsonAliases.parse(answer(data))).map(_.toString)
+    AdapterAnswerShape.deviations(JsonAliases.parse(answer(data)), classOf[InBoundGetBank]).map(_.toString)
   private def customerDeviations(data: String) =
-    AdapterAnswerShape.deviations[InBoundGetCustomersByUserId](JsonAliases.parse(answer(data))).map(_.toString)
+    AdapterAnswerShape.deviations(JsonAliases.parse(answer(data)), classOf[InBoundGetCustomersByUserId]).map(_.toString)
 
   Feature("The deviations of an answer from the message it should be") {
 
@@ -89,13 +89,13 @@ class AdapterAnswerShapeTest extends AnyFeatureSpec with Matchers {
 
     Scenario("an error answer needs no data") {
       val refused = """{"inboundAdapterCallContext": {"correlationId": "c1"}, "status": {"errorCode": "OBP-1", "backendMessages": []}}"""
-      AdapterAnswerShape.deviations[InBoundGetBank](JsonAliases.parse(refused)) should equal(Nil)
+      AdapterAnswerShape.deviations(JsonAliases.parse(refused), classOf[InBoundGetBank]) should equal(Nil)
     }
 
     Scenario("the description holds no values") {
       val wrapped = customer(creditLimit = """[{"currency": "EUR", "amount": "secret-4711"}]""")
-      val text = AdapterAnswerShape.describe(AdapterAnswerShape.deviations[InBoundGetCustomersByUserId](
-        JsonAliases.parse(answer(s"[$wrapped]"))))
+      val text = AdapterAnswerShape.describe(AdapterAnswerShape.deviations(
+        JsonAliases.parse(answer(s"[$wrapped]")), classOf[InBoundGetCustomersByUserId]))
       text should include("creditLimit")
       text should not include "secret-4711"
       text should not include "Secret Name"

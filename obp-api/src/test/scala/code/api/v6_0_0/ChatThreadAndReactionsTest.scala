@@ -114,8 +114,8 @@ class ChatThreadAndReactionsTest extends V600ServerSetup {
 
   private val reactionBody = """{"emoji":"thumbsup"}"""
 
-  feature(s"Add Bank Reaction - POST /obp/v6.0.0/banks/BANK_ID/chat-rooms/CHAT_ROOM_ID/messages/CHAT_MESSAGE_ID/reactions - $VersionOfApi") {
-    scenario("A message of another room is refused with 404 and gets no reaction", ApiEndpointAddBankReaction, VersionOfApi) {
+  Feature(s"Add Bank Reaction - POST /obp/v6.0.0/banks/BANK_ID/chat-rooms/CHAT_ROOM_ID/messages/CHAT_MESSAGE_ID/reactions - $VersionOfApi") {
+    Scenario("A message of another room is refused with 404 and gets no reaction", ApiEndpointAddBankReaction, VersionOfApi) {
       val roomId = createRoomWithUser1(testBankId1.value)
       val messageId = createMessageInOtherRoom(testBankId1.value)
       val request = (v6_0_0_Request / "banks" / testBankId1.value / "chat-rooms" / roomId / "messages" / messageId / "reactions").POST <@ (user1)
@@ -124,7 +124,7 @@ class ChatThreadAndReactionsTest extends V600ServerSetup {
       response.body.extractAs[ErrorMessage].message should equal(ChatMessageNotFound)
       ReactionTrait.reactionProvider.vend.getReactions(messageId).openOr(Nil) shouldBe empty
     }
-    scenario("A room of another bank is refused with 404", ApiEndpointAddBankReaction, VersionOfApi) {
+    Scenario("A room of another bank is refused with 404", ApiEndpointAddBankReaction, VersionOfApi) {
       val roomId = createRoomWithUser1(testBankId1.value)
       val messageId = ChatMessageTrait.chatMessageProvider.vend.createMessage(
         roomId, resourceUser1.userId, "", "hello", "text", Nil, "", "").openOrThrowException("message").chatMessageId
@@ -135,8 +135,8 @@ class ChatThreadAndReactionsTest extends V600ServerSetup {
     }
   }
 
-  feature(s"Add System Reaction - POST /obp/v6.0.0/chat-rooms/CHAT_ROOM_ID/messages/CHAT_MESSAGE_ID/reactions - $VersionOfApi") {
-    scenario("A message of another room is refused with 404 and gets no reaction", ApiEndpointAddSystemReaction, VersionOfApi) {
+  Feature(s"Add System Reaction - POST /obp/v6.0.0/chat-rooms/CHAT_ROOM_ID/messages/CHAT_MESSAGE_ID/reactions - $VersionOfApi") {
+    Scenario("A message of another room is refused with 404 and gets no reaction", ApiEndpointAddSystemReaction, VersionOfApi) {
       val roomId = createRoomWithUser1("")
       val messageId = createMessageInOtherRoom("")
       val request = (v6_0_0_Request / "chat-rooms" / roomId / "messages" / messageId / "reactions").POST <@ (user1)
@@ -147,8 +147,8 @@ class ChatThreadAndReactionsTest extends V600ServerSetup {
     }
   }
 
-  feature(s"Get Bulk Reactions - GET /obp/v6.0.0/chat-rooms/CHAT_ROOM_ID/messages/reactions - $VersionOfApi") {
-    scenario("Reactions to a message of another room are left out", ApiEndpointBulkReactions, VersionOfApi) {
+  Feature(s"Get Bulk Reactions - GET /obp/v6.0.0/chat-rooms/CHAT_ROOM_ID/messages/reactions - $VersionOfApi") {
+    Scenario("Reactions to a message of another room are left out", ApiEndpointBulkReactions, VersionOfApi) {
       val roomId = createRoomWithUser1("")
       val ownMessageId = ChatMessageTrait.chatMessageProvider.vend.createMessage(
         roomId, resourceUser1.userId, "", "hello", "text", Nil, "", "").openOrThrowException("message").chatMessageId

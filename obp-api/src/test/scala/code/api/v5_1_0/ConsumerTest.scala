@@ -315,7 +315,7 @@ class ConsumerTest extends V510ServerSetup {
       (response.body \ "message").extractAs[String] should include(ConsumerCertificateAlreadyExists)
     }
 
-    scenario("A user cannot give a Consumer a client certificate another Consumer holds", UpdateConsumerCertificate, VersionOfApi) {
+    Scenario("A user cannot give a Consumer a client certificate another Consumer holds", UpdateConsumerCertificate, VersionOfApi) {
       Entitlement.entitlement.vend.addEntitlement("", resourceUser1.userId, canCreateConsumer.toString)
       Entitlement.entitlement.vend.addEntitlement("", resourceUser1.userId, canUpdateConsumerCertificate.toString)
       def create(json: CreateConsumerRequestJsonV510) = {
@@ -340,7 +340,7 @@ class ConsumerTest extends V510ServerSetup {
         .openOrThrowException("the test consumer is gone").clientCertificate should not equal(first.client_certificate.head)
     }
 
-    scenario("A Berlin Group TPP's new Consumer does not get a certificate another Consumer holds", VersionOfApi) {
+    Scenario("A Berlin Group TPP's new Consumer does not get a certificate another Consumer holds", VersionOfApi) {
       Entitlement.entitlement.vend.addEntitlement("", resourceUser1.userId, canCreateConsumer.toString)
       val first = ownCertificate(SwaggerDefinitionsJSON.createConsumerRequestJsonV510)
         .copy(app_name = "certHolder" + java.util.UUID.randomUUID.toString)

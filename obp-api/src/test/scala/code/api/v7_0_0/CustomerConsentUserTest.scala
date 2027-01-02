@@ -117,7 +117,7 @@ class CustomerConsentUserTest extends V600ServerSetup {
   }
 
   private def customerNumbersOf(body: JValue): List[String] =
-    (body \ "customers").extract[List[JObject]].map(o => (o \ "customer_number").extractAs[String])
+    (body \ "customers").extractListAs[JObject].map(o => (o \ "customer_number").extractAs[String])
 
   Feature("GET /my/customers and /banks/BANK_ID/my/customers with a Consent (my_resources.linked_customers)") {
 

@@ -122,7 +122,7 @@ class DynamicEntityConsentUserTest extends V600ServerSetup {
   private val record: JValue = ("name" -> "written with a consent")
 
   private def idsOf(listResponse: JValue, name: String): List[String] =
-    (listResponse \ s"${name}_list").extract[List[JObject]].map(o => (o \ s"${name}_id").extractAs[String])
+    (listResponse \ s"${name}_list").extractListAs[JObject].map(o => (o \ s"${name}_id").extractAs[String])
 
   Feature("Personal dynamic entity endpoints and consent users (my_resources)") {
 

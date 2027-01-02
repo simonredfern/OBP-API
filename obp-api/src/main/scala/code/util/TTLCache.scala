@@ -111,7 +111,7 @@ object TTLCache {
     val ttlCache: GuavaCache[String, V] =
       CacheBuilder
         .newBuilder()
-        .expireAfterWrite(duration, TimeUnit.SECONDS)
+        .expireAfterWrite(java.time.Duration.ofSeconds(duration))
         .build()
     new Cache(ttlCache)
   }

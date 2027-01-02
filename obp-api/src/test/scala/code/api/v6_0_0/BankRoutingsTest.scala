@@ -100,7 +100,7 @@ class BankRoutingsTest extends V600ServerSetup with DefaultUsers {
       bank_routings = Some(routings))))
 
   private def routingsIn(json: JValue): List[BankRoutingJsonV121] =
-    (json \ "bank_routings").extract[List[BankRoutingJsonV121]]
+    (json \ "bank_routings").extractListAs[BankRoutingJsonV121]
 
   private def readBank(bankId: String): List[BankRoutingJsonV121] = {
     val response = makeGetRequest((v6_0_0_Request / "banks" / bankId).GET)

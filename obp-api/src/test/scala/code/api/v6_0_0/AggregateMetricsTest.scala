@@ -107,7 +107,7 @@ class AggregateMetricsTest extends V600ServerSetup {
       val response = makeGetRequest(request)
       Then("We get a successful response with the v6.0.0 fields")
       response.code should equal(200)
-      val aggregateMetric = response.body.extract[List[AggregateMetricJsonV600]].head
+      val aggregateMetric = response.body.extractListAs[AggregateMetricJsonV600].head
       aggregateMetric.count shouldBe 5
       aggregateMetric.distinct_user_count shouldBe 1
       aggregateMetric.distinct_consumer_count shouldBe 1
@@ -123,7 +123,7 @@ class AggregateMetricsTest extends V600ServerSetup {
       val response2 = makeGetRequest(request2)
       Then("We get a successful response covering both users")
       response2.code should equal(200)
-      val aggregateMetric2 = response2.body.extract[List[AggregateMetricJsonV600]].head
+      val aggregateMetric2 = response2.body.extractListAs[AggregateMetricJsonV600].head
       aggregateMetric2.count shouldBe 8
       aggregateMetric2.distinct_user_count shouldBe 2
       aggregateMetric2.distinct_consumer_count shouldBe 2
@@ -247,7 +247,7 @@ class AggregateMetricsTest extends V600ServerSetup {
       val response = makeGetRequest(request)
       Then("No metric has that url, so the count is 0")
       response.code should equal(200)
-      response.body.extract[List[AggregateMetricJsonV600]].head.count shouldBe 0
+      response.body.extractListAs[AggregateMetricJsonV600].head.count shouldBe 0
     }
   }
 }

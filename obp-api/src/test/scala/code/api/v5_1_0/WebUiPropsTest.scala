@@ -72,7 +72,7 @@ class WebUiPropsTest extends V510ServerSetup {
       Then("We should get a 200")
       responseGet510.code should equal(200)
       val json = responseGet510.body \ "webui_props"
-      val webUiPropssGetJson = json.extract[List[WebUiPropsCommons]]
+      val webUiPropssGetJson = json.extractListAs[WebUiPropsCommons]
 
       webUiPropssGetJson.size should be (1)
 
@@ -81,7 +81,7 @@ class WebUiPropsTest extends V510ServerSetup {
       Then("We should get a 200")
       responseGet510AddedQueryParameter.code should equal(200)
       val responseJson = responseGet510AddedQueryParameter.body \ "webui_props"
-      val responseGet510AddedQueryParameterJson = responseJson.extract[List[WebUiPropsCommons]]
+      val responseGet510AddedQueryParameterJson = responseJson.extractListAs[WebUiPropsCommons]
       responseGet510AddedQueryParameterJson.size >1 should be (true)
 
     }

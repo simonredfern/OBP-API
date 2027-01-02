@@ -372,7 +372,7 @@ class ApiProductSubscriptionTest extends ServerSetupWithTestData {
       grant(resourceUser2.userId, bankId, CanGetApiProductSubscriptionAtOneBank.toString)
       val listed = makeGetRequest((v7 / "management" / "api-product-subscriptions" / id / "attributes").GET <@ (user2))
       listed.code should equal(200)
-      listed.body.extract[List[ApiProductSubscriptionAttributeResponseJsonV700]].map(_.api_product_subscription_attribute_id) should contain(attribute.api_product_subscription_attribute_id)
+      listed.body.extractListAs[ApiProductSubscriptionAttributeResponseJsonV700].map(_.api_product_subscription_attribute_id) should contain(attribute.api_product_subscription_attribute_id)
 
       And("the owner sees the attribute on their subscription without any role")
       val mine = makeGetRequest((v7 / "my" / "api-product-subscriptions" / id).GET <@ (user1))
@@ -397,7 +397,7 @@ class ApiProductSubscriptionTest extends ServerSetupWithTestData {
       makeDeleteRequest((v7 / "management" / "api-product-subscriptions" / id / "attributes" / attribute.api_product_subscription_attribute_id).DELETE <@ (user2)).code should equal(403)
       grant(resourceUser2.userId, bankId, CanDeleteApiProductSubscriptionAttributeAtOneBank.toString)
       makeDeleteRequest((v7 / "management" / "api-product-subscriptions" / id / "attributes" / attribute.api_product_subscription_attribute_id).DELETE <@ (user2)).code should equal(204)
-      makeGetRequest((v7 / "management" / "api-product-subscriptions" / id / "attributes").GET <@ (user2)).body.extract[List[ApiProductSubscriptionAttributeResponseJsonV700]] shouldBe empty
+      makeGetRequest((v7 / "management" / "api-product-subscriptions" / id / "attributes").GET <@ (user2)).body.extractListAs[ApiProductSubscriptionAttributeResponseJsonV700] shouldBe empty
 
       And("the subscription can be deleted with the delete role, and is then gone")
       makeDeleteRequest((v7 / "management" / "api-product-subscriptions" / id).DELETE <@ (user2)).code should equal(403)

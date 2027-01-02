@@ -34,7 +34,8 @@ import code.api.v4_0_0.Http4s400.Implementations4_0_0
 import code.entitlement.Entitlement
 import code.setup.PropsReset
 import com.github.dwickern.macros.NameOf.nameOf
-import com.openbankproject.commons.model.ListResult
+import com.openbankproject.commons.util.ClassTagExtraction.*
+import org.json4s.jvalue2monadic
 import com.openbankproject.commons.util.{ApiVersion, ScannedApiVersion}
 import org.scalatest.Tag
 
@@ -64,8 +65,7 @@ class GetScannedApiVersionsTest extends V400ServerSetup with PropsReset {
       Then("We should get a 200")
       response.code should equal(200)
 
-      val listResult = response.body.extract[ListResult[List[ScannedApiVersion]]]
-      val responseApiVersions = listResult.results
+      val responseApiVersions = (response.body \ "scanned_api_versions").extractListAs[ScannedApiVersion]
       // The same source the endpoint uses: the OBP versions plus the live ScannedApis scan.
       // Building this from ApiVersion.allScannedApiVersion would assert against the registry of
       // every ScannedApiVersion ever constructed, which is how six retired standards stayed on
@@ -95,8 +95,7 @@ class GetScannedApiVersionsTest extends V400ServerSetup with PropsReset {
       Then("We should get a 200")
       response.code should equal(200)
 
-      val listResult = response.body.extract[ListResult[List[ScannedApiVersion]]]
-      val responseApiVersions = listResult.results
+      val responseApiVersions = (response.body \ "scanned_api_versions").extractListAs[ScannedApiVersion]
       // The same source the endpoint uses: the OBP versions plus the live ScannedApis scan.
       // Building this from ApiVersion.allScannedApiVersion would assert against the registry of
       // every ScannedApiVersion ever constructed, which is how six retired standards stayed on
@@ -126,8 +125,7 @@ class GetScannedApiVersionsTest extends V400ServerSetup with PropsReset {
       Then("We should get a 200")
       response.code should equal(200)
 
-      val listResult = response.body.extract[ListResult[List[ScannedApiVersion]]]
-      val responseApiVersions = listResult.results
+      val responseApiVersions = (response.body \ "scanned_api_versions").extractListAs[ScannedApiVersion]
       val scannedApiVersions = ApiVersionUtils.versions.filter { version =>
         version.urlPrefix.trim.nonEmpty
       }

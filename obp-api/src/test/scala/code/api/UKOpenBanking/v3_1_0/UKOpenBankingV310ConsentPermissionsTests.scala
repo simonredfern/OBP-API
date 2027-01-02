@@ -94,7 +94,7 @@ class UKOpenBankingV310ConsentPermissionsTests extends UKOpenBankingV310ServerSe
         body("""["ReadAccountsBasic", "ReadBalances", "ReadTransactionsBasic", "ReadTransactionsCredits"]"""),
         "account-access-consents")
       response.code should equal(201)
-      (response.body \ "Data" \ "Permissions").extract[List[String]] should equal(
+      (response.body \ "Data" \ "Permissions").extractListAs[String] should equal(
         List("ReadAccountsBasic", "ReadBalances", "ReadTransactionsBasic", "ReadTransactionsCredits"))
     }
   }

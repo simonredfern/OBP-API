@@ -81,9 +81,9 @@ class ResourceDocsCachedResponseTest extends ResourceDocsV140ServerSetup {
     response.body() should equal(text)
   }
 
-  feature("A cached resource document is sent as it was stored") {
+  Feature("A cached resource document is sent as it was stored") {
 
-    scenario("the obp format, for all, static and dynamic content", CachedResponse) {
+    Scenario("the obp format, for all, static and dynamic content", CachedResponse) {
       val request = ResourceDocsV5_1Request / "resource-docs" / "v5.1.0" / "obp"
 
       val all = storedText()
@@ -102,7 +102,7 @@ class ResourceDocsCachedResponseTest extends ResourceDocsV140ServerSetup {
       checkSentAsStored(request.copy(baseUrl = request.url + "?content=dynamic"), dynamic)
     }
 
-    scenario("the swagger and openapi formats", CachedResponse) {
+    Scenario("the swagger and openapi formats", CachedResponse) {
       val swagger = storedText()
       val swaggerKey = documentKey("v5.1.0")
       store(swagger)(Caching.setStaticSwaggerDocCache(swaggerKey, _))(Caching.getStaticSwaggerDocCache(swaggerKey))
@@ -114,7 +114,7 @@ class ResourceDocsCachedResponseTest extends ResourceDocsV140ServerSetup {
       checkSentAsStored(ResourceDocsV5_1Request / "resource-docs" / "v5.1.0" / "openapi", openApi)
     }
 
-    scenario("the bank level obp format and the message docs", CachedResponse) {
+    Scenario("the bank level obp format and the message docs", CachedResponse) {
       val bankLevel = storedText()
       val bankLevelKey = documentKey("v5.1.0", prefix = Some("SYS"), isVersion4OrHigher = None)
       store(bankLevel)(Caching.setDynamicResourceDocCache(bankLevelKey, _))(Caching.getDynamicResourceDocCache(bankLevelKey))
@@ -127,9 +127,9 @@ class ResourceDocsCachedResponseTest extends ResourceDocsV140ServerSetup {
     }
   }
 
-  feature("A document for one API Collection is not kept in the cache") {
+  Feature("A document for one API Collection is not kept in the cache") {
 
-    scenario("the swagger and openapi formats with an api-collection-id", CachedResponse) {
+    Scenario("the swagger and openapi formats with an api-collection-id", CachedResponse) {
       assume(redisIsReachable, "Redis is not reachable, so nothing is cached")
       List("swagger" -> None, "openapi" -> Some("openapi31"), "openapi.yaml" -> Some("openapi31yaml")).foreach {
         case (format, prefix) =>
@@ -146,9 +146,9 @@ class ResourceDocsCachedResponseTest extends ResourceDocsV140ServerSetup {
     }
   }
 
-  feature("A resource document is the same whether it was just built or came from the cache") {
+  Feature("A resource document is the same whether it was just built or came from the cache") {
 
-    scenario("the first and the second request get the same text", CachedResponse) {
+    Scenario("the first and the second request get the same text", CachedResponse) {
       List("obp", "swagger", "openapi").foreach { format =>
         // This filter is used by no other suite, so the first request builds the document.
         val request = ResourceDocsV5_1Request / "resource-docs" / "v5.1.0" / format

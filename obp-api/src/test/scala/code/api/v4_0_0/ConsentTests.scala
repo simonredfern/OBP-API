@@ -49,13 +49,13 @@ import org.json4s.jvalue2monadic
 
 class ConsentTests extends V400ServerSetup with DefaultUsers {
 
-   override def beforeAll(): Unit = {
-     super.beforeAll()
-   }
+  override def beforeAll(): Unit = {
+    super.beforeAll()
+  }
 
-   override def afterAll(): Unit = {
-     super.afterAll()
-   }
+  override def afterAll(): Unit = {
+    super.afterAll()
+  }
 
   /**
     * Test tags

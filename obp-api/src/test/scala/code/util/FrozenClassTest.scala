@@ -86,24 +86,24 @@ class FrozenClassTest extends ServerSetup {
 
   Feature("Frozen type structure not be modified") {
     Scenario(s"frozen class structure should not be modified, if pretty sure need modify it, please run ${FrozenClassUtil.sourceName}", FrozenClassTag) {
-          val changedTypes =  for {
-            (pTypeName, pFields)  <- persistedTypeNameToTypeValFields.toList
-            (typeName, fields) <- typeNameToTypeValFields.toList
-            // Compared without type aliases: see FrozenTypeNames.
-            if(pTypeName == typeName && FrozenTypeNames.normalize(pFields) != FrozenTypeNames.normalize(fields))
-          } yield {
-            val expectedStructure = pFields.map(pair => s"${pair._1}:${pair._2}").mkString("(", ", ", ")")
-            val actualStructure = fields.map(pair => s"${pair._1}:${pair._2}").mkString("(", ", ", ")")
+      val changedTypes =  for {
+        (pTypeName, pFields)  <- persistedTypeNameToTypeValFields.toList
+        (typeName, fields) <- typeNameToTypeValFields.toList
+        // Compared without type aliases: see FrozenTypeNames.
+        if(pTypeName == typeName && FrozenTypeNames.normalize(pFields) != FrozenTypeNames.normalize(fields))
+      } yield {
+        val expectedStructure = pFields.map(pair => s"${pair._1}:${pair._2}").mkString("(", ", ", ")")
+        val actualStructure = fields.map(pair => s"${pair._1}:${pair._2}").mkString("(", ", ", ")")
 
-            s"""
-               |{
-               | typeName: $typeName
-               | expectedStructure: $expectedStructure
-               | actualStructure: $actualStructure
-               |}
-               |""".stripMargin
-          }
-        changedTypes should equal (Nil)
+        s"""
+           |{
+           | typeName: $typeName
+           | expectedStructure: $expectedStructure
+           | actualStructure: $actualStructure
+           |}
+           |""".stripMargin
+      }
+      changedTypes should equal (Nil)
     }
   }
 }

@@ -91,7 +91,7 @@ class NubanAccountCreationTest extends V600ServerSetup with DefaultUsers {
   private def routingsShownBy(version: String, accountId: String): List[AccountRoutingJsonV121] = {
     val response = makeGetRequest((baseRequest / "obp" / version / "my" / "banks" / testBankId1.value / "accounts" / accountId / "account").GET <@ (user1))
     response.code should equal(200)
-    (response.body \ "account_routings").extract[List[AccountRoutingJsonV121]]
+    (response.body \ "account_routings").extractListAs[AccountRoutingJsonV121]
   }
 
   private def findBy(scheme: String, number: String) =

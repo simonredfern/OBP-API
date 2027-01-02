@@ -258,7 +258,7 @@ class BerlinGroupV13ChallengeBindingTest extends BerlinGroupConsentFixtures {
       val response = makeGetRequest((V1_3_BG / payments / sepa / payment / CancellationAuthorisations).GET <@ (user1))
 
       response.code should equal(200)
-      (response.body \ "cancellationIds").extract[List[String]] should not contain initiationAuthorisation
+      (response.body \ "cancellationIds").extractListAs[String] should not contain initiationAuthorisation
     }
   }
 

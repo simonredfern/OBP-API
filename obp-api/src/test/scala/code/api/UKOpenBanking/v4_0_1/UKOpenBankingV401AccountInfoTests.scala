@@ -179,10 +179,10 @@ class UKOpenBankingV401AccountInfoTests extends UKOpenBankingV401ServerSetup {
       val consentId = (response.body \ "Data" \ "ConsentId").extractAs[String]
       consentId should not be empty
       Consents.consentProvider.vend.getConsentByConsentId(consentId).isDefined should equal(true)
-      (response.body \ "Data" \ "Permissions").extract[List[String]] should equal(consentPermissions)
+      (response.body \ "Data" \ "Permissions").extractListAs[String] should equal(consentPermissions)
       // v4.0.1 four-letter status codes on the wire (not the stored long name) + StatusReason.
       (response.body \ "Data" \ "Status").extractAs[String] should equal("AWAU")
-      (response.body \ "Data" \ "StatusReason" \ "StatusReasonCode").extract[List[String]] should equal(List("U036"))
+      (response.body \ "Data" \ "StatusReason" \ "StatusReasonCode").extractListAs[String] should equal(List("U036"))
     }
     Scenario("unauthenticated -> 401", UKOpenBankingV401AccountInfo) {
       postUnauthed(consentPostBody, "aisp", "account-access-consents").code should equal(401)
@@ -256,7 +256,7 @@ class UKOpenBankingV401AccountInfoTests extends UKOpenBankingV401ServerSetup {
       val response = getAuthed("aisp", "account-access-consents", consentId)
       response.code should equal(200)
       (response.body \ "Data" \ "ConsentId").extractAs[String] should equal(consentId)
-      (response.body \ "Data" \ "Permissions").extract[List[String]] should equal(consentPermissions)
+      (response.body \ "Data" \ "Permissions").extractListAs[String] should equal(consentPermissions)
       // freshly-created consent is AWAITINGAUTHORISATION → wire code AWAU
       (response.body \ "Data" \ "Status").extractAs[String] should equal("AWAU")
     }

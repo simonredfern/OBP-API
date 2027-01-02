@@ -615,9 +615,9 @@ class RetailAndCorporateCustomerTest extends V600ServerSetup {
     }
   }
 
-  feature(s"$ApiEndpoint9 - Get Customer Links by CUSTOMER_ID $VersionOfApi") {
+  Feature(s"$ApiEndpoint9 - Get Customer Links by CUSTOMER_ID $VersionOfApi") {
 
-    scenario("We will get the customer links of a customer of the bank in the path", ApiEndpoint9, VersionOfApi) {
+    Scenario("We will get the customer links of a customer of the bank in the path", ApiEndpoint9, VersionOfApi) {
       val customer = createTestRetailCustomer("Customer Links Customer")
       Entitlement.entitlement.vend.addEntitlement(bankId, resourceUser1.userId, CanGetCustomerLinks.toString)
       val request = (v6_0_0_Request / "banks" / bankId / "customers" / customer.customer_id / "customer-links").GET <@ (user1)
@@ -625,7 +625,7 @@ class RetailAndCorporateCustomerTest extends V600ServerSetup {
       response.code should equal(200)
     }
 
-    scenario("We will not get the customer links of a customer of another bank", ApiEndpoint9, VersionOfApi) {
+    Scenario("We will not get the customer links of a customer of another bank", ApiEndpoint9, VersionOfApi) {
       Given("A customer at bank 1 and the role at bank 2")
       val customer = createTestRetailCustomer("Other Bank Customer Links Customer")
       Entitlement.entitlement.vend.addEntitlement(testBankId2.value, resourceUser1.userId, CanGetCustomerLinks.toString)
@@ -638,9 +638,9 @@ class RetailAndCorporateCustomerTest extends V600ServerSetup {
     }
   }
 
-  feature(s"$ApiEndpoint10, $ApiEndpoint11 and $ApiEndpoint12 - Customer Link by CUSTOMER_LINK_ID $VersionOfApi") {
+  Feature(s"$ApiEndpoint10, $ApiEndpoint11 and $ApiEndpoint12 - Customer Link by CUSTOMER_LINK_ID $VersionOfApi") {
 
-    scenario("We will not get, update or delete a customer link of another bank", ApiEndpoint10, ApiEndpoint11, ApiEndpoint12, VersionOfApi) {
+    Scenario("We will not get, update or delete a customer link of another bank", ApiEndpoint10, ApiEndpoint11, ApiEndpoint12, VersionOfApi) {
       Given("A customer link at bank 1 and the Roles at bank 2")
       val link = CustomerLinkX.customerLink.vend.createCustomerLink(
         bankId, "customer-a", bankId, "customer-b", "spouse").openOrThrowException("Could not create the customer link")

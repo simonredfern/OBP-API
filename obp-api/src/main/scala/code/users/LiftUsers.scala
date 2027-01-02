@@ -62,7 +62,7 @@ object LiftUsers extends Users with MdcLoggable{
     APIUtil.getPropsAsLongValue("on_behalf_of_user_id.cache_ttl_seconds", 600L)
   private lazy val onBehalfOfCache: com.google.common.cache.Cache[String, Resolved] = code.telemetry.Telemetry.monitorCache(
     com.google.common.cache.CacheBuilder.newBuilder()
-      .expireAfterWrite(onBehalfOfCacheTtlSeconds, java.util.concurrent.TimeUnit.SECONDS)
+      .expireAfterWrite(java.time.Duration.ofSeconds(onBehalfOfCacheTtlSeconds))
       .maximumSize(100000)
       .recordStats()
       .build[String, Resolved](), "on_behalf_of")
@@ -462,7 +462,7 @@ object LiftUsers extends Users with MdcLoggable{
     val offset: Int = queryParams.collectFirst { case OBPOffset(v) => v }.getOrElse(0)
 
     logger.info(
-      s"getUsersV600F says: filters provider=$provider username=$username email=$email userId=$userId " +
+      s"getUsersV600F says: filters provider=$provider username=$username email=${if (email.isDefined) "given" else "none"} userId=$userId " +
       s"isDeleted=$isDeleted lockedStatus=$lockedStat roleName=$roleName bankId=$bankId " +
       s"sortBy=$sortBy sortAsc=$sortAsc limit=$limit offset=$offset"
     )

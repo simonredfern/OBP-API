@@ -64,7 +64,10 @@ class SelfServiceRateLimiterTest extends ServerSetup {
       SelfServiceRateLimiter.check(scope, ip) shouldBe a[Allowed]
       val second = SelfServiceRateLimiter.check(scope, ip)
       second shouldBe a[Warned]
-      val Warned(_, _, exceeded) = second
+      val exceeded = second match {
+        case Warned(_, _, limit) => limit
+        case other => fail(s"expected Warned, got $other")
+      }
       exceeded.name shouldBe "ip_per_minute"
       exceeded.limit shouldBe 1L
       exceeded.current shouldBe 2L
@@ -95,7 +98,10 @@ class SelfServiceRateLimiterTest extends ServerSetup {
       SelfServiceRateLimiter.check(scope, ip) shouldBe a[Allowed]
       val third = SelfServiceRateLimiter.check(scope, ip)
       third shouldBe a[Blocked]
-      val Blocked(_, _, exceeded) = third
+      val exceeded = third match {
+        case Blocked(_, _, limit) => limit
+        case other => fail(s"expected Blocked, got $other")
+      }
       exceeded.name shouldBe "ip_per_minute"
       exceeded.resetSeconds should (be > 0L and be <= 60L)
       SelfServiceRateLimiter.blockedMessage(scope, exceeded) should startWith(ErrorMessages.TooManyRequestsSelfService)
@@ -143,7 +149,10 @@ class SelfServiceRateLimiterTest extends ServerSetup {
       SelfServiceRateLimiter.check(scope, freshIp()) shouldBe a[Allowed]
       val third = SelfServiceRateLimiter.check(scope, freshIp())
       third shouldBe a[Blocked]
-      val Blocked(_, _, exceeded) = third
+      val exceeded = third match {
+        case Blocked(_, _, limit) => limit
+        case other => fail(s"expected Blocked, got $other")
+      }
       exceeded.name shouldBe "global_per_hour"
     }
 

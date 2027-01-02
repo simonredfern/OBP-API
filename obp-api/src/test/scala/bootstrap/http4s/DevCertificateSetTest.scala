@@ -28,7 +28,6 @@ TESOBE (http://www.tesobe.com/)
 package bootstrap.http4s
 
 import java.io.File
-import java.net.URL
 import java.security.KeyStore
 import java.security.cert.X509Certificate
 import javax.net.ssl.{HttpsURLConnection, KeyManagerFactory, SSLContext, TrustManagerFactory}
@@ -145,7 +144,7 @@ class DevCertificateSetTest extends AnyFlatSpec with Matchers with BeforeAndAfte
   }
 
   private def get(identity: Option[String], path: String = "/as-edge", forwarded: Option[String] = None): String = {
-    val connection = new URL(s"https://localhost:$serverPort$path").openConnection().asInstanceOf[HttpsURLConnection]
+    val connection = java.net.URI.create(s"https://localhost:$serverPort$path").toURL.openConnection().asInstanceOf[HttpsURLConnection]
     connection.setSSLSocketFactory(clientContext(identity).getSocketFactory)
     forwarded.foreach(connection.setRequestProperty("PSD2-CERT", _))
     try scala.io.Source.fromInputStream(connection.getInputStream).mkString

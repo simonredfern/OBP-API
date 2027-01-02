@@ -28,7 +28,6 @@ TESOBE (http://www.tesobe.com/)
 package bootstrap.http4s
 
 import java.io.{File, FileOutputStream}
-import java.net.URL
 import java.security.KeyStore
 import java.security.cert.X509Certificate
 import javax.net.ssl.{HttpsURLConnection, KeyManagerFactory, SSLContext, TrustManagerFactory}
@@ -145,7 +144,7 @@ class Http4sMtlsHandshakeTest extends AnyFlatSpec with Matchers with BeforeAndAf
 
   private def get(withClientCert: Boolean, path: String = "/as-edge",
                   forwarded: String = "spoofed-value"): String = {
-    val connection = new URL(s"https://127.0.0.1:$serverPort$path")
+    val connection = java.net.URI.create(s"https://127.0.0.1:$serverPort$path").toURL
       .openConnection().asInstanceOf[HttpsURLConnection]
     connection.setSSLSocketFactory(clientSslContext(withClientCert).getSocketFactory)
     // the throwaway server cert has no SAN; a custom verifier also disables the JDK's

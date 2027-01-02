@@ -485,7 +485,7 @@ class BerlinGroupPaymentRedirectTest extends BerlinGroupServerSetupV1_3 with Def
 
         val authorisations = makeGetRequest((payment(paymentId) / "authorisations").GET <@ (psuAtFrontEnd))
         authorisations.code should equal(200)
-        (authorisations.body \ "authorisationIds").extract[List[String]] should equal(Nil)
+        (authorisations.body \ "authorisationIds").extractListAs[String] should equal(Nil)
       }
 
       Scenario(s"the payment is not executed, when the read $how", BerlinGroupV1_3, PaymentRedirect) {
