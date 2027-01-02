@@ -124,7 +124,7 @@ object Http4s700 {
    * Pattern: Add nameOf(Implementations{version}.endpointName) :: with a comment explaining why
    *
    * An excluded endpoint is also not served at v7.0.0: the bridge to v6.0.0 does not pass on a request that one
-   * of them would serve (see excludedRouteIndex), so it gets a 404.
+   * of them would serve (see bridgeCheck), so it gets a 404.
    */
   lazy val excludeEndpoints: List[String] =
     // v7.0.0 has POST /my/accounts/account-routing-regex-query instead: it searches only the caller's own accounts
@@ -8013,34 +8013,13 @@ object Http4s700 {
   }
 
   // ─── path-rewriting bridge: /obp/v7.0.0/… → /obp/v6.0.0/… ─────────────
-  // Catches v7.0.0 paths that NO v7 route serves and forwards them to
-  // Http4s600 (which has all 243 v6.0.0 endpoints). Paths that a v7 route DOES
-  // serve are intentionally excluded: if the middleware returned
-  // OptionT.none for such a path (e.g. api_disabled_endpoints), the bridge must
-  // not silently re-serve them from v6. "Served by a v7 route" is asked of the
-  // routes themselves, through the same ordered docs the middleware selects from.
-  private lazy val v7RouteIndex: ResourceDocMatcher.RouteIndex =
-    ResourceDocMatcher.buildRouteIndex(Implementations7_0_0.orderedResourceDocs)
-
-  // The older endpoints v7.0.0 does not serve (excludeEndpoints), each under its own version.
-  private lazy val excludedDocs: List[ResourceDoc] = {
-    val names = excludeEndpoints.toSet
-    code.api.util.http4s.Http4sResourceDocAggregation.v600.filter(doc => names.contains(doc.partialFunctionName)).toList
-  }
-  private lazy val excludedRouteIndex: ResourceDocMatcher.RouteIndex = ResourceDocMatcher.buildRouteIndex(excludedDocs)
-  private lazy val excludedVersions: List[String] = excludedDocs.map(_.implementedInApiVersion.apiShortVersion).distinct
-
-  // True when the request, sent to an excluded endpoint's own version, would be served by that endpoint
-  private def isExcluded(req: Request[IO], rawPath: String): Boolean =
-    excludedVersions.exists { version =>
-      val there = rawPath.replaceFirst("/obp/v7\\.0\\.0/", s"/obp/$version/")
-      ResourceDocMatcher.selectByRoute(req.withUri(req.uri.withPath(Uri.Path.unsafeFromString(there))), excludedRouteIndex).nonEmpty
-    }
+  // Forwards the v7.0.0 paths this version may pass down (see Http4sResourceDocAggregation.BridgeCheck) to Http4s600.
+  private lazy val bridgeCheck = new code.api.util.http4s.Http4sResourceDocAggregation.BridgeCheck(
+    ApiVersion.v7_0_0, Implementations7_0_0.orderedResourceDocs, excludeEndpoints)
 
   private val v700ToV600Bridge: HttpRoutes[IO] = Kleisli[HttpF, Request[IO], Response[IO]] { req =>
     val rawPath = req.uri.path.renderString
-    if (rawPath.startsWith("/obp/v7.0.0/") &&
-        ResourceDocMatcher.selectByRoute(req, v7RouteIndex).isEmpty && !isExcluded(req, rawPath)) {
+    if (bridgeCheck.mayPassDown(req)) {
       val rewritten = rawPath.replaceFirst("/obp/v7\\.0\\.0/", "/obp/v6.0.0/")
       val newUri = req.uri.withPath(Uri.Path.unsafeFromString(rewritten))
       code.api.v6_0_0.Http4s600.wrappedRoutesV600Services.run(req.withUri(newUri))

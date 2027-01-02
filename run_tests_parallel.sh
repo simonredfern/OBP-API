@@ -685,6 +685,51 @@ else
 fi
 RCS+=($PROP_RC)
 
+# PropGatedVersions: VersionPropsMirrorTest checks that a version switched off with
+# api_disabled_versions or api_enabled_versions answers nothing, and that each version left on
+# serves exactly what its resource docs list (Glossary Item "API Versions and Endpoints"). Both
+# props are read when OBP-API starts, so each setting needs its own JVM: one run disables a
+# version, the other enables only some, as a locked-down installation does.
+run_version_props_test() {
+    local label="$1" prop_name="$2" prop_value="$3" rc
+    echo ""
+    echo "Running PropGatedVersions tests ($label)..."
+    if ! alloc_free_port; then
+        echo "  ✗ PropGatedVersions tests ($label) skipped — could not allocate a test port"
+        return 1
+    fi
+    local port=$ALLOC_PORT
+    if ! alloc_free_port; then
+        echo "  ✗ PropGatedVersions tests ($label) skipped — could not allocate an http4s port"
+        return 1
+    fi
+    local http4s_port=$ALLOC_PORT
+    env MAVEN_OPTS="$MVN_OPTS" \
+        OBP_TESTS_PORT="${port}" \
+        OBP_HOSTNAME="http://localhost:${port}" \
+        OBP_HTTP4S_TEST_PORT="${http4s_port}" \
+        OBP_MAIL_TEST_MODE="true" \
+        OBP_ALLOW_USER_GENERATED_SCALA_CODE="true" \
+        OBP_BERLIN_GROUP_V1_3_ALIAS_PATH="0.6/v1" \
+        OBP_API_INSTANCE_ID="version_props_${port}" \
+        "${prop_name}=${prop_value}" \
+        "$TIMEOUT_BIN" 1200 mvn scalatest:test -pl obp-api -DfailIfNoTests=false \
+            "-DwildcardSuites=code.api.util.http4s.VersionPropsMirrorTest" \
+            -DtagsToInclude=PropGatedVersions -Dtest.tagsToExclude= \
+            > "test-results/parallel/version_props_${label}.log" 2>&1
+    rc=$?
+    if [[ $rc -ne 0 ]]; then
+        echo "  ✗ PropGatedVersions tests ($label) failed — see test-results/parallel/version_props_${label}.log"
+    else
+        echo "  ✓ PropGatedVersions tests ($label) passed"
+    fi
+    return $rc
+}
+run_version_props_test "disabled" OBP_API_DISABLED_VERSIONS "[OBPv4.0.0]"
+RCS+=($?)
+run_version_props_test "enabled" OBP_API_ENABLED_VERSIONS "[OBPv5.1.0,BGv1.3]"
+RCS+=($?)
+
 END=$(date +%s)
 ELAPSED=$(( (SHARDS_END - START) / 60 ))
 SEC=$(( (SHARDS_END - START) % 60 ))

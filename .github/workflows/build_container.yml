@@ -156,6 +156,8 @@ jobs:
   #   Shard 10         PropGatedPublicEndpoint (see the matrix entry)
   #   Shard 11         stored procedure connector on SQL Server
   #   Shard 12         UKOpenBanking (split from shard 6)
+  #   Shard 13         PropGatedVersions with api_disabled_versions set (see the matrix entry)
+  #   Shard 14         PropGatedVersions with api_enabled_versions set (see the matrix entry)
   # --------------------------------------------------------------------------
   test:
     needs: compile
@@ -288,6 +290,18 @@ jobs:
             # Split from shard 6, which was the slowest shard on PostgreSQL and SQL Server.
             test_filter: >-
               code.api.UKOpenBanking
+          - shard: 13
+            name: "PropGatedVersions (api_disabled_versions=[OBPv4.0.0])"
+            # VersionPropsMirrorTest: a version switched off answers nothing, and each version left on serves
+            # exactly what its resource docs list (Glossary Item "API Versions and Endpoints"). The version props
+            # are read when OBP-API starts, so each setting needs its own JVM; see the "Run tests" step below.
+            test_filter: >-
+              code.api.util.http4s.VersionPropsMirrorTest
+          - shard: 14
+            name: "PropGatedVersions (api_enabled_versions=[OBPv5.1.0,BGv1.3])"
+            # The same test with only some versions enabled, as a locked-down installation has them.
+            test_filter: >-
+              code.api.util.http4s.VersionPropsMirrorTest
 
     services:
       redis:
@@ -518,6 +532,17 @@ jobs:
             # The cascade-delete routes are fixed when the API objects initialise; off here only.
             export OBP_ALLOW_CASCADE_DELETE="false"
             EXTRA_MVN_ARGS="-DtagsToInclude=PropGatedPublicEndpoint -Dtest.tagsToExclude="
+          fi
+
+          # Shards 13 and 14: VersionPropsMirrorTest, with a version disabled and with only some enabled.
+          # The PropGatedVersions tag is included only here (pom.xml's default tagsToExclude skips it).
+          if [ "${{ matrix.shard }}" = "13" ]; then
+            export OBP_API_DISABLED_VERSIONS="[OBPv4.0.0]"
+            EXTRA_MVN_ARGS="-DtagsToInclude=PropGatedVersions -Dtest.tagsToExclude="
+          fi
+          if [ "${{ matrix.shard }}" = "14" ]; then
+            export OBP_API_ENABLED_VERSIONS="[OBPv5.1.0,BGv1.3]"
+            EXTRA_MVN_ARGS="-DtagsToInclude=PropGatedVersions -Dtest.tagsToExclude="
           fi
 
           # Shard 11: the connector calls procedures in the SQL Server the database step started.

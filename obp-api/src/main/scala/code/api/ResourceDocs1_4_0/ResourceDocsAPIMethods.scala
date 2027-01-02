@@ -399,7 +399,7 @@ trait ResourceDocsAPIMethods extends MdcLoggable {
 
       // ResourceDocRegistry is the single source of truth for both this per-version dispatch and
       // APIUtil.allStaticResourceDocs' global operation-id union -- see that object's doc comment.
-      val resourceDocs = ResourceDocRegistry.docsFor(requestedApiVersion)
+      val resourceDocs = ResourceDocRegistry.servedDocsFor(requestedApiVersion)
 
       logger.debug(s"There are ${resourceDocs.length} resource docs available to $requestedApiVersion")
 

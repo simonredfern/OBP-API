@@ -7180,13 +7180,15 @@ object Http4s600 {
     lazy val allRoutesWithMiddleware: HttpRoutes[IO] =
       ResourceDocMiddleware.apply(orderedResourceDocs, routes => IdempotencyMiddleware(routes))
 
+    // What this version's bridge may pass down: see Http4sResourceDocAggregation.BridgeCheck.
+    lazy val bridgeCheck = new code.api.util.http4s.Http4sResourceDocAggregation.BridgeCheck(com.openbankproject.commons.util.ApiVersion.v6_0_0, orderedResourceDocs, code.api.util.http4s.Http4sResourceDocAggregation.excludeEndpointsV600)
+
     // ─── path-rewriting bridge: /obp/v6.0.0/… → /obp/v5.1.0/… ─────────────
     // Targets v5.1.0; Http4s510 has its own working cascade down to v5.0.0 → v4.0.0 → …
     // NOT appended to allRoutes — see object-level scaladoc.
     lazy val v600ToV510Bridge: HttpRoutes[IO] = Kleisli[HttpF, Request[IO], Response[IO]] { req =>
       val rawPath = req.uri.path.renderString
-      if (rawPath.startsWith("/obp/v6.0.0/") &&
-          ResourceDocMatcher.selectByRoute(req, v6RouteIndex).isEmpty) {
+      if (bridgeCheck.mayPassDown(req)) {
         val rewritten = rawPath.replaceFirst("/obp/v6\\.0\\.0/", "/obp/v5.1.0/")
         val newUri = req.uri.withPath(Uri.Path.unsafeFromString(rewritten))
         Http4s510.wrappedRoutesV510Services.run(req.withUri(newUri))
@@ -16523,8 +16525,6 @@ object Http4s600 {
     }
 }
 
-  private lazy val v6RouteIndex: ResourceDocMatcher.RouteIndex =
-    ResourceDocMatcher.buildRouteIndex(Implementations6_0_0.orderedResourceDocs)
 
   // `lazy val`, not `val`: other objects reference
   // `Http4s600.Implementations6_0_0` directly via getstatic. When either is loaded

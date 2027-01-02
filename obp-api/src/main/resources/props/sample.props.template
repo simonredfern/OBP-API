@@ -1019,34 +1019,40 @@ super_admin_user_ids=USER_ID1,USER_ID2,
 #
 # Note: we recommend to use the fullyQualifiedVersion. The apiShortVersion is depreciated here.
 #
-# For a VERSION (the version in path e.g. /obp/v4.0.0) to be allowed, it must be:
+# Switching versions and endpoints off and on. See the Glossary Item "API Versions and Endpoints".
+#
+# Each version serves its own endpoints and the endpoints it takes from the versions below it, as its resource docs list them.
+#
+# The version props switch off a version's entry point (its prefix, for example /obp/v4.0.0/), not its endpoints:
+# - A version switched off answers no request under its prefix, and its resource docs are refused.
+# - The higher versions still serve its endpoints. For example, with OBPv6.0.0 switched off, GET /obp/v7.0.0/banks is still answered by the v6.0.0 getBanks, because v7.0.0 has no getBanks of its own.
+# - Version props are read when OBP-API starts, so a change needs a restart.
+#
+# The endpoint props switch off endpoints at every version: a disabled endpoint is not listed in the resource docs and not served under any prefix.
+#
+# So to stop an endpoint being served anywhere, switch off the endpoint, not its version.
+# To lock an installation down to a few endpoints, set both: api_enabled_versions for the prefixes that answer, and api_enabled_endpoints for the endpoints they serve.
+# Without api_enabled_endpoints, a version left on still serves everything it takes from the versions below it.
 
-# 1) Absent from here (high priority):
-# Black List of Versions
-# Since December 2025 we are removing older versions of OBP standards by default. Note any endpoints defined in these versions are still
-# available via calling v5.1.0 or v6.0.0. We're doing this so API Explorer (II) loads faster etc.
+# A version is allowed if it is not in api_disabled_versions (this wins), and api_enabled_versions is empty or names it.
+# The default of both is empty: every version is allowed.
+# Switching off the older OBP versions makes API Explorer II load faster; their endpoints are still served under v5.1.0 and above. For example:
 #api_disabled_versions=[OBPv1.2.1,OBPv1.3.0,OBPv1.4.0,OBPv2.0.0,OBPv2.1.0,OBPv2.2.0,OBPv3.0.0,OBPv3.1.0,OBPv4.0.0,OBPv5.0.0]
-
-# 2) Present here OR this entry must be empty:
-# Note the default is empty, not the example here.
-# White list of Versions
-#api_enabled_versions=[OBPv2.2.0,OBPv3.0.0,UKv2.0]
+# Only the versions named answer. For example:
+#api_enabled_versions=[OBPv5.1.0,BGv1.3]
 
 # Note we use "v" and "." in the name to match the ApiVersions enumeration in ApiUtil.scala
 
-# For an ENDPOINT (i.e. the scala function that serves the endpoint as identified its "operationId") to be allowed it must be:
-
-# 1) Absent from here:(high priority)
-# Note the default is empty, not the following example
-# Black List of Endpoints
+# An endpoint is allowed if it is not in api_disabled_endpoints (this wins), and api_enabled_endpoints is empty or names it.
+# The default of both is empty: every endpoint is allowed.
+# Endpoints are named by operation id, which names the version that implements the endpoint, not the version it is called under:
+# GET /obp/v7.0.0/banks is OBPv6.0.0-getBanks, because v7.0.0 has no getBanks of its own. Each endpoint's operation_id is in the resource docs.
+# Endpoints switched off everywhere. For example:
 #api_disabled_endpoints=[OBPv3.0.0-getPermissionForUserForBankAccount]
-
-# 2) Present here OR this list must be empty
-# Note the default is empty, not the following example
-# White List of Endpoints.
+# Only the endpoints named are served, at every version left on. For example:
 #api_enabled_endpoints=[OBPv3.0.0-getPermissionForUserForBankAccount,OBPv3.0.0-getViewsForBankAccount]
 
-# Note that "root" and also the documentation endpoints (Resource Doc and Swagger) cannot be disabled
+# Note that the documentation endpoints (Resource Docs and Swagger) cannot be switched off with the endpoint props. Root can be: leave OBPv7.0.0-root (or the root of the version you use) in api_enabled_endpoints.
 #
 #
 ##########################

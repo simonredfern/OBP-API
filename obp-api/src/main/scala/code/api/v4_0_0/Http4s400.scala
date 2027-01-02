@@ -11931,11 +11931,14 @@ object Http4s400 {
     lazy val createTransactionRequestSepa               = createTransactionRequest
     lazy val createTransactionRequestSimple             = createTransactionRequest
 
+    // What this version's bridge may pass down: see Http4sResourceDocAggregation.BridgeCheck.
+    lazy val bridgeCheck = new code.api.util.http4s.Http4sResourceDocAggregation.BridgeCheck(com.openbankproject.commons.util.ApiVersion.v4_0_0, orderedResourceDocs, code.api.util.http4s.Http4sResourceDocAggregation.excludeEndpointsV400)
+
     // ─── path-rewriting bridge: /obp/v4.0.0/… → /obp/v3.1.0/… ──────────────
 
     lazy val v400ToV310Bridge: HttpRoutes[IO] = Kleisli[HttpF, Request[IO], Response[IO]] { req =>
       val rawPath = req.uri.path.renderString
-      if (rawPath.startsWith("/obp/v4.0.0/")) {
+      if (bridgeCheck.mayPassDown(req)) {
         val rewritten    = rawPath.replaceFirst("/obp/v4\\.0\\.0/", "/obp/v3.1.0/")
         val newUri       = req.uri.withPath(Uri.Path.unsafeFromString(rewritten))
         val rewrittenReq = req.withUri(newUri)

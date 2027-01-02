@@ -151,6 +151,16 @@ object ResourceDocRegistry {
   def docsFor(version: ApiVersion): Seq[ResourceDoc] = registry.get(version).map(_ ()).getOrElse(Nil)
 
   /**
+   * The docs of the endpoints the version serves now: docsFor less the endpoints switched off with api_disabled_endpoints, or left out of api_enabled_endpoints when it is set.
+   * The resource docs of a version must list exactly what it serves, so the resource-docs endpoints list these. See the Glossary Item "API Versions and Endpoints".
+   */
+  def servedDocsFor(version: ApiVersion): Seq[ResourceDoc] = {
+    val disabledOperationIds = code.api.util.APIUtil.getDisabledEndpointOperationIds().toSet
+    val enabledOperationIds = code.api.util.APIUtil.getEnabledEndpointOperationIds().toSet
+    docsFor(version).filter(doc => code.api.util.http4s.ResourceDocMiddleware.isEndpointEnabled(doc, disabledOperationIds, enabledOperationIds))
+  }
+
+  /**
    * The OBP-standard surface the global union is built from.
    *
    * The registry also holds the cumulative aggregations for every older OBP version, because the

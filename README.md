@@ -161,6 +161,19 @@ java --add-opens java.base/java.lang=ALL-UNNAMED \
   Note: You may want to disable some tests not relevant to your setup e.g.:
   set `bank_account_creation_listener=false` in `test.default.props`.
 
+## Tests that need props set when OBP-API starts
+
+Some props are read only when OBP-API starts, so a test of them needs a JVM of its own, started with the prop set. These tests carry a tag that `pom.xml` leaves out of the ordinary runs (`test.tagsToExclude`). `run_tests_parallel.sh` runs each of them in a step of its own after the main shards, and CI gives each its own shard. The full CI shard map is in CLAUDE.md, "CI (shard map + run tips)".
+
+- `PropGatedPublicEndpoint` (CI shard 10): the `read_*_requires_role` props set to true, and `allow_cascade_delete` set to false.
+- `PropGatedVersions` (CI shards 13 and 14): `VersionPropsMirrorTest`, started once with `api_disabled_versions=[OBPv4.0.0]` and once with `api_enabled_versions=[OBPv5.1.0,BGv1.3]`. It checks that a version switched off answers nothing, and that each version left on serves exactly what its resource docs list. See the Glossary Item "API Versions and Endpoints".
+
+To run one yourself, set the prop as an environment variable and include the tag, for example:
+
+```
+OBP_API_DISABLED_VERSIONS="[OBPv4.0.0]" mvn scalatest:test -pl obp-api -DwildcardSuites=code.api.util.http4s.VersionPropsMirrorTest -DtagsToInclude=PropGatedVersions -Dtest.tagsToExclude=
+```
+
 ## Other ways to run tests
 
 - See `pom.xml` for test configuration.

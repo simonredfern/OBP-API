@@ -27,7 +27,9 @@ TESOBE (http://www.tesobe.com/)
 
 package code.api.util.http4s
 
+import cats.effect.IO
 import code.api.util.APIUtil.ResourceDoc
+import org.http4s.{Request, Uri}
 import code.api.v1_2_1.Http4s121
 import code.api.v1_3_0.Http4s130
 import code.api.v1_4_0.Http4s140
@@ -123,6 +125,59 @@ object Http4sResourceDocAggregation {
       nameOf(Http4s510.Implementations5_1_0.getNonPersonalUserAttributes) ::
       nameOf(Http4s510.Implementations5_1_0.deleteNonPersonalUserAttribute) ::
       Nil
+
+  /**
+   * What a version's bridge may pass down to the version below it.
+   *
+   * A version serves exactly what its resource docs list: its own endpoints, and those of the versions below it, less the ones its excludeEndpoints list leaves out.
+   * A request its own routes do not answer goes to its bridge, which passes it to the version below. So the bridge must refuse two kinds of request.
+   * - A request one of the version's own routes serves. That route did not answer it because its endpoint is disabled (api_disabled_endpoints, api_enabled_endpoints). An older endpoint with the same path must not answer it instead.
+   * - A request an endpoint the version leaves out would serve. That endpoint is missing from the version's resource docs, so the version must not serve it.
+   * A refused request gets the catch-all 404. A version above inherits each refusal, because its bridge passes requests down through this one.
+   * See the Glossary Item "API Versions and Endpoints".
+   */
+  final class BridgeCheck(version: ScannedApiVersion, ownDocs: => Iterable[ResourceDoc], leftOutNames: => List[String]) {
+    private lazy val ownIndex: ResourceDocMatcher.RouteIndex = ResourceDocMatcher.buildRouteIndex(ownDocs)
+    private lazy val leftOutDocs: List[ResourceDoc] = {
+      val nameSet = leftOutNames.toSet
+      ownDocsOfVersionsBelow(version).filter(doc => nameSet.contains(doc.partialFunctionName))
+    }
+    private lazy val leftOutIndex: ResourceDocMatcher.RouteIndex = ResourceDocMatcher.buildRouteIndex(leftOutDocs)
+    private lazy val leftOutVersions: List[String] = leftOutDocs.map(_.implementedInApiVersion.apiShortVersion).distinct
+    private val prefix = s"/obp/${version.apiShortVersion}/"
+
+    /** True when the request is under this version, and neither one of its own routes nor an endpoint it leaves out would serve it. */
+    def mayPassDown(req: Request[IO]): Boolean = {
+      val rawPath = req.uri.path.renderString
+      rawPath.startsWith(prefix) && ResourceDocMatcher.selectByRoute(req, ownIndex).isEmpty && !leftOutServes(req, rawPath)
+    }
+
+    // True when the request, sent to a left-out endpoint's own version, would be served by that endpoint.
+    private def leftOutServes(req: Request[IO], rawPath: String): Boolean =
+      leftOutVersions.exists { theirVersion =>
+        val there = s"/obp/$theirVersion/" + rawPath.stripPrefix(prefix)
+        ResourceDocMatcher.selectByRoute(req.withUri(req.uri.withPath(Uri.Path.unsafeFromString(there))), leftOutIndex).nonEmpty
+      }
+  }
+
+  /** Each OBP version below the given one, with its own docs, each doc under the version that implements it. */
+  private def ownDocsOfVersionsBelow(version: ScannedApiVersion): List[ResourceDoc] = {
+    val versionsInOrder: List[(ScannedApiVersion, () => ArrayBuffer[ResourceDoc])] = List(
+      ApiVersion.v1_2_1 -> (() => v121),
+      ApiVersion.v1_3_0 -> (() => { forceInit(Http4s130.Implementations1_3_0); Http4s130.resourceDocs }),
+      ApiVersion.v1_4_0 -> (() => { forceInit(Http4s140.Implementations1_4_0); Http4s140.resourceDocs }),
+      ApiVersion.v2_0_0 -> (() => { forceInit(Http4s200.Implementations2_0_0); Http4s200.resourceDocs }),
+      ApiVersion.v2_1_0 -> (() => { forceInit(Http4s210.Implementations2_1_0); Http4s210.resourceDocs }),
+      ApiVersion.v2_2_0 -> (() => { forceInit(Http4s220.Implementations2_2_0); Http4s220.resourceDocs }),
+      ApiVersion.v3_0_0 -> (() => { forceInit(Http4s300.Implementations3_0_0); Http4s300.resourceDocs }),
+      ApiVersion.v3_1_0 -> (() => { forceInit(Http4s310.Implementations3_1_0); Http4s310.resourceDocs }),
+      ApiVersion.v4_0_0 -> (() => { forceInit(Http4s400.Implementations4_0_0); Http4s400.resourceDocs }),
+      ApiVersion.v5_0_0 -> (() => { forceInit(Http4s500.Implementations5_0_0); Http4s500.resourceDocs }),
+      ApiVersion.v5_1_0 -> (() => { forceInit(Http4s510.Implementations5_1_0); Http4s510.resourceDocs }),
+      ApiVersion.v6_0_0 -> (() => { forceInit(Http4s600.Implementations6_0_0); Http4s600.resourceDocs })
+    )
+    versionsInOrder.takeWhile(_._1 != version).flatMap(_._2().toList)
+  }
 
   private def filterExcluded(docs: ArrayBuffer[ResourceDoc], excludeEndpoints: List[String]): ArrayBuffer[ResourceDoc] =
     if (excludeEndpoints.isEmpty) docs

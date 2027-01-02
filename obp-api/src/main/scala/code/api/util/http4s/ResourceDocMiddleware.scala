@@ -175,8 +175,8 @@ object ResourceDocMiddleware extends MdcLoggable {
         // Read enable/disable Props per request so runtime changes (e.g. `setPropsValues` in
         // tests or live config reloads) take effect immediately. Cost is a few Lift Props
         // lookups — negligible per request, but lets disabled endpoints be toggled without
-        // restarting the server. A disabled endpoint yields OptionT.none so the request
-        // falls through to the next handler in the chain (the bridge to the version below, then `notFoundCatchAll`).
+        // restarting the server. A disabled endpoint yields OptionT.none, and the version's bridge
+        // refuses to pass the request down (BridgeCheck), so it gets the catch-all 404.
         //
         // Version-level enable/disable is NOT re-checked here — that's enforced once at
         // startup by `Http4sApp.gate` for the URL prefix the request arrives at, so that
@@ -198,8 +198,8 @@ object ResourceDocMiddleware extends MdcLoggable {
           val reqWithOriginalBody = req.withAttribute(Http4sRequestAttributes.cachedBodyKey, cc.httpBody)
           selected match {
             case Some((resourceDoc, _)) if !endpointIsEnabled(resourceDoc) =>
-              // Disabled by api_disabled_endpoints / api_enabled_endpoints / api_disabled_versions /
-              // api_enabled_versions. Fall through so the next handler in the chain can serve or 404.
+              // Disabled by api_disabled_endpoints / api_enabled_endpoints. The bridge will not pass the
+              // request to an older endpoint with the same path (BridgeCheck), so it ends in the catch-all 404.
               OptionT.none[IO, Response[IO]]
             case Some((resourceDoc, routesToRun)) =>
               Http4sRequestAttributes.trafficNote(req).foreach { note =>

@@ -5333,7 +5333,10 @@ object APIUtil extends MdcLoggable with CustomJsonFormats{
     // Dynamic Glossary Item that overrides a static one must not stay masked by a cached document
     // for the rest of the resource-doc / swagger TTL. Reading it is an in-memory lookup that
     // re-checks the Dynamic Glossary Items every ten minutes and the glossary cache namespace every ten seconds.
-    s"-contentParam:$contentParam-apiCollectionIdParam:$apiCollectionIdParam-isVersion4OrHigher:$isVersion4OrHigher-glossary:${Glossary.glossaryVersionForCacheKey}".intern()
+    s"-contentParam:$contentParam-apiCollectionIdParam:$apiCollectionIdParam-isVersion4OrHigher:$isVersion4OrHigher-glossary:${Glossary.glossaryVersionForCacheKey}" +
+    // The endpoint props belong in the key too: the documents leave out the endpoints they switch off, and the cache is
+    // in Redis, so it outlives a restart. Without them, a restart with new props kept the old list for the rest of the TTL.
+    s"-endpoints:${sha256Hex(getDisabledEndpointOperationIds().mkString(",") + ";" + getEnabledEndpointOperationIds().mkString(",")).take(16)}".intern()
 
   def getUserLacksRevokePermissionErrorMessage(sourceViewId: ViewId, targetViewId: ViewId) = 
     if (isValidSystemViewId(targetViewId.value))

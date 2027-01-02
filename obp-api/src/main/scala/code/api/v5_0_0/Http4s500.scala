@@ -2456,12 +2456,15 @@ object Http4s500 {
     lazy val allRoutesWithMiddleware: HttpRoutes[IO] =
       ResourceDocMiddleware.apply(orderedResourceDocs, routes => IdempotencyMiddleware(routes))
 
+    // What this version's bridge may pass down: see Http4sResourceDocAggregation.BridgeCheck.
+    lazy val bridgeCheck = new code.api.util.http4s.Http4sResourceDocAggregation.BridgeCheck(com.openbankproject.commons.util.ApiVersion.v5_0_0, orderedResourceDocs, Nil)
+
     // ─── path-rewriting bridge: /obp/v5.0.0/… → /obp/v4.0.0/… ─────────────
     // Cascades inherited (v1.2.1–v4.0.0) endpoints through the http4s versions.
     // Chained after this version's own routes, so it only sees requests none of them served.
     val v500ToV400Bridge: HttpRoutes[IO] = Kleisli[HttpF, Request[IO], Response[IO]] { req =>
       val rawPath = req.uri.path.renderString
-      if (rawPath.startsWith("/obp/v5.0.0/")) {
+      if (bridgeCheck.mayPassDown(req)) {
         val rewritten = rawPath.replaceFirst("/obp/v5\\.0\\.0/", "/obp/v4.0.0/")
         val newUri = req.uri.withPath(Uri.Path.unsafeFromString(rewritten))
         val rewrittenReq = req.withUri(newUri)

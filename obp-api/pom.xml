@@ -22,7 +22,7 @@
          (see run_tests_parallel.sh / the CI job that overrides this to include it), and
          RequiresCardanoWallet, whose scenarios send real payments through a cardano-wallet
          server that CI does not have (see CardanoTransactionRequestTest). -->
-    <test.tagsToExclude>code.external,GetBanksPerf,PropGatedPublicEndpoint,RequiresCardanoWallet</test.tagsToExclude>
+    <test.tagsToExclude>code.external,GetBanksPerf,PropGatedPublicEndpoint,PropGatedVersions,RequiresCardanoWallet</test.tagsToExclude>
   </properties>
 
   <dependencies>
