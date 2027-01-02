@@ -1130,20 +1130,6 @@ def restoreSomeSessions(): Unit = {
     }
   }
 
-  @deprecated("This return Box, not a future, try to use @refreshUser instead. ","08-09-2023")
-  def refreshUserLegacy(user: User, callContext: Option[CallContext]) = {
-    for{
-      (accountsHeld, _) <- Connector.connector.vend.getBankAccountsForUserLegacy(user.provider, user.name, callContext)
-
-      _ = logger.debug(s"--> for user_id(${user.userId}): AuthUser.refreshUserLegacy.accountsHeld : ${accountsHeld}")
-
-      success = refreshViewsAccountAccessAndHolders(user, accountsHeld, callContext)
-
-    }yield {
-      success
-    }
-  }
-
   /**
     * This is a helper method
     * create/update/delete the views, accountAccess, accountHolders for OBP get accounts from CBS side.

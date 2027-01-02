@@ -234,43 +234,8 @@ object MappedConsumersProvider extends ConsumersProvider with MdcLoggable {
     }
   }
 
-  @deprecated("Use RateLimitingDI.rateLimiting.vend methods instead", "v5.0.0")
-  override def updateConsumerCallLimits(id: Long,
-                                     perSecond: Option[String],
-                                     perMinute: Option[String],
-                                     perHour: Option[String],
-                                     perDay: Option[String],
-                                     perWeek: Option[String],
-                                     perMonth: Option[String]): Future[Box[Consumer]] = {
-    Future{
-      updateConsumerCallLimitsRemote(id, perSecond, perMinute, perHour, perDay, perWeek, perMonth)
-    }
-  }
-
   override def updateConsumerGrantTypes(id: Long, grantTypes: List[String]): Future[Box[Consumer]] = Future {
     Consumer.findByPrimaryKey(id).flatMap(c => tryo(Consumer.update(c.copy(grantTypes = grantTypes.mkString(",")))))
-  }
-
-  def updateConsumerCallLimitsRemote(id: Long,
-                                        perSecond: Option[String],
-                                        perMinute: Option[String],
-                                        perHour: Option[String],
-                                        perDay: Option[String],
-                                        perWeek: Option[String],
-                                        perMonth: Option[String]): Box[Consumer] = {
-    val consumer = Consumer.findByPrimaryKey(id)
-    consumer match {
-      case Full(c) => tryo {
-        Consumer.update(c.copy(
-          perSecondCallLimit = perSecond.map(_.toLong).getOrElse(c.perSecondCallLimit),
-          perMinuteCallLimit = perMinute.map(_.toLong).getOrElse(c.perMinuteCallLimit),
-          perHourCallLimit = perHour.map(_.toLong).getOrElse(c.perHourCallLimit),
-          perDayCallLimit = perDay.map(_.toLong).getOrElse(c.perDayCallLimit),
-          perWeekCallLimit = perWeek.map(_.toLong).getOrElse(c.perWeekCallLimit),
-          perMonthCallLimit = perMonth.map(_.toLong).getOrElse(c.perMonthCallLimit)))
-      }
-      case _ => consumer
-    }
   }
 
   override def getOrCreateConsumer(consumerId: Option[String],

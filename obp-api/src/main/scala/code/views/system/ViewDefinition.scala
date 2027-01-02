@@ -352,7 +352,7 @@ object ViewDefinition {
   def findByPrimaryKey(viewPrimaryKey: Long): Box[ViewDefinition] =
     one(fr"WHERE id_ = $viewPrimaryKey")
 
-  @deprecated("This is method only used for migration stuff, please use @findCustomView and @findSystemView instead.","13-12-2019")
+  /** The view with this composite key, whatever its flags say. API code should use findCustomView or findSystemView. */
   def findByUniqueKey(bankId: String, accountId: String, viewId: String): Box[ViewDefinition] =
     one(fr"WHERE composite_unique_key = ${opt(getUniqueKey(bankId, accountId, viewId))}")
 
@@ -487,6 +487,6 @@ object ViewDefinition {
     true
   }
 
-  @deprecated("This is method only used for migration stuff, do not use api code.","13-12-2019")
+  /** The composite_unique_key column of a view: insert and update write it, and its unique index stops duplicate views. */
   def getUniqueKey(bankId: String, accountId: String, viewId: String) = List(bankId, accountId, viewId).mkString("|","|--|","|")
 }

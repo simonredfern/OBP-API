@@ -855,7 +855,7 @@ class PaymentInitiationServicePISApiTest extends BerlinGroupServerSetupV1_3 with
       initiatePaymentsAccessOf(account) shouldBe empty
 
       When("the user's accounts are refreshed")
-      AuthUser.refreshUserLegacy(resourceUser1, None)
+      scala.concurrent.Await.result(AuthUser.refreshUser(resourceUser1, None), scala.concurrent.duration.Duration.Inf)
 
       Then("the holder has access through the payment initiation view")
       initiatePaymentsAccessOf(account) should not be empty
@@ -866,9 +866,9 @@ class PaymentInitiationServicePISApiTest extends BerlinGroupServerSetupV1_3 with
       val account = ibanAccounts.head
 
       When("the holder is refreshed twice and a user without accounts is refreshed")
-      AuthUser.refreshUserLegacy(resourceUser1, None)
-      AuthUser.refreshUserLegacy(resourceUser1, None)
-      AuthUser.refreshUserLegacy(resourceUser2, None)
+      scala.concurrent.Await.result(AuthUser.refreshUser(resourceUser1, None), scala.concurrent.duration.Duration.Inf)
+      scala.concurrent.Await.result(AuthUser.refreshUser(resourceUser1, None), scala.concurrent.duration.Duration.Inf)
+      scala.concurrent.Await.result(AuthUser.refreshUser(resourceUser2, None), scala.concurrent.duration.Duration.Inf)
 
       Then("the holder still has the view and the other user has none")
       initiatePaymentsAccessOf(account) should not be empty
@@ -878,7 +878,7 @@ class PaymentInitiationServicePISApiTest extends BerlinGroupServerSetupV1_3 with
     Scenario("a holder who opens another account gets the view on the accounts it already held",
       BerlinGroupV1_3, PIS, initiatePayment) {
       val account = ibanAccounts.head
-      AuthUser.refreshUserLegacy(resourceUser1, None)
+      scala.concurrent.Await.result(AuthUser.refreshUser(resourceUser1, None), scala.concurrent.duration.Duration.Inf)
       // As on an instance upgraded from a version that did not grant the view: the holder has the account's
       // other views, but not this one.
       Views.views.vend.revokeAccess(
@@ -888,7 +888,7 @@ class PaymentInitiationServicePISApiTest extends BerlinGroupServerSetupV1_3 with
       When("the holder opens another account and is refreshed")
       val newAccount = createAccount(account.bankId, AccountId(APIUtil.generateUUID()), "EUR")
       AccountHolders.accountHolders.vend.getOrCreateAccountHolder(resourceUser1, BankIdAccountId(newAccount.bankId, newAccount.accountId))
-      AuthUser.refreshUserLegacy(resourceUser1, None)
+      scala.concurrent.Await.result(AuthUser.refreshUser(resourceUser1, None), scala.concurrent.duration.Duration.Inf)
 
       Then("the account it already held has the view too")
       initiatePaymentsAccessOf(account) should not be empty
@@ -897,7 +897,7 @@ class PaymentInitiationServicePISApiTest extends BerlinGroupServerSetupV1_3 with
     Scenario("a holder who opens another account keeps the views it was given on the accounts it already held",
       BerlinGroupV1_3, PIS, initiatePayment) {
       val account = ibanAccounts.head
-      AuthUser.refreshUserLegacy(resourceUser1, None)
+      scala.concurrent.Await.result(AuthUser.refreshUser(resourceUser1, None), scala.concurrent.duration.Duration.Inf)
       // A view the connector does not list, given to the holder some other way (as a VRP mandate's view is).
       val auditor = Views.views.vend.getOrCreateSystemView(SYSTEM_AUDITOR_VIEW_ID).openOrThrowException("expected the auditor view")
       Views.views.vend.grantAccessToSystemView(account.bankId, account.accountId, auditor, resourceUser1)
@@ -908,7 +908,7 @@ class PaymentInitiationServicePISApiTest extends BerlinGroupServerSetupV1_3 with
       When("the holder opens another account and is refreshed")
       val newAccount = createAccount(account.bankId, AccountId(APIUtil.generateUUID()), "EUR")
       AccountHolders.accountHolders.vend.getOrCreateAccountHolder(resourceUser1, BankIdAccountId(newAccount.bankId, newAccount.accountId))
-      AuthUser.refreshUserLegacy(resourceUser1, None)
+      scala.concurrent.Await.result(AuthUser.refreshUser(resourceUser1, None), scala.concurrent.duration.Duration.Inf)
 
       Then("the view on the account it already held is kept")
       auditorAccess should not be empty
@@ -918,7 +918,7 @@ class PaymentInitiationServicePISApiTest extends BerlinGroupServerSetupV1_3 with
       BerlinGroupV1_3, PIS, initiatePayment) {
       val ibanFrom = ibanAccounts.head
       val ibanTo = ibanAccounts.last
-      AuthUser.refreshUserLegacy(resourceUser1, None)
+      scala.concurrent.Await.result(AuthUser.refreshUser(resourceUser1, None), scala.concurrent.duration.Duration.Inf)
 
       val initiatePaymentJson =
         s"""{
