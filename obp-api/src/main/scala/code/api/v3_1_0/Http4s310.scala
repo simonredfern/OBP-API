@@ -501,8 +501,9 @@ object Http4s310 {
           for {
             _ <- NewStyle.function.hasEntitlement("", user.userId, canReadCallLimits, Some(cc))
             consumer <- NewStyle.function.getConsumerByConsumerId(consumerIdStr, Some(cc))
+            (activeLimit, _) <- RateLimitingUtil.getActiveRateLimitsWithIds(consumer.consumerId, new java.util.Date())
             rateLimit <- Future(RateLimitingUtil.consumerRateLimitState(consumer.consumerId).toList)
-          } yield createCallLimitJson(consumer, rateLimit)
+          } yield createCallLimitJson(activeLimit, rateLimit)
         }
     }
 

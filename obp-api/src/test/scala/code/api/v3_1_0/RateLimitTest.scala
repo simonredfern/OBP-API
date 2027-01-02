@@ -39,7 +39,7 @@ import code.api.util.ErrorMessages.{UserHasMissingRoles, AuthenticatedUserIsRequ
 import code.api.v3_1_0.Http4s310.Implementations3_1_0
 import code.api.cache.Caching
 import code.consumer.Consumers
-import code.ratelimiting.RateLimiting
+import code.ratelimiting.{RateLimiting, RateLimitingDI}
 import code.entitlement.Entitlement
 import code.setup.PropsReset
 import com.github.dwickern.macros.NameOf.nameOf
@@ -299,6 +299,29 @@ class RateLimitTest extends V310ServerSetup with PropsReset {
       Then("We should get a 200")
       response310.code should equal(200)
       response310.body.extractAs[CallLimitJson]
+    }
+    Scenario("The limits shown are the Consumer's active rate limits, the ones OBP enforces", ApiEndpoint2, VersionOfApi) {
+      val Some((c, _)) = user1
+      val consumerId = Consumers.consumers.vend.getConsumerByConsumerKey(c.key).map(_.consumerId).getOrElse("")
+      Entitlement.entitlement.vend.addEntitlement("", resourceUser1.userId, ApiRole.CanReadCallLimits.toString)
+      Given("an active rate limit for the Consumer")
+      val rateLimit = scala.concurrent.Await.result(
+        RateLimitingDI.rateLimiting.vend.createConsumerCallLimits(consumerId, fromDate, toDate, None, None, None,
+          Some("7"), Some("70"), Some("700"), Some("7000"), Some("70000"), Some("700000")),
+        scala.concurrent.duration.Duration.Inf).openOrThrowException("the rate limit should be created")
+      try {
+        When("We get the Consumer's call limits in v3.1.0")
+        val request310 = (v3_1_0_Request / "management" / "consumers" / consumerId / "consumer" / callLimitsPath).GET <@(user1)
+        val response310 = makeGetRequest(request310)
+        Then("We should get a 200 with the limits of that rate limit")
+        response310.code should equal(200)
+        val callLimit = response310.body.extractAs[CallLimitJson]
+        List(callLimit.per_second_call_limit, callLimit.per_minute_call_limit, callLimit.per_hour_call_limit,
+          callLimit.per_day_call_limit, callLimit.per_week_call_limit, callLimit.per_month_call_limit) should equal(
+          List("7", "70", "700", "7000", "70000", "700000"))
+      } finally {
+        scala.concurrent.Await.result(RateLimitingDI.rateLimiting.vend.deleteByRateLimitingId(rateLimit.rateLimitingId), scala.concurrent.duration.Duration.Inf)
+      }
     }
   }
 

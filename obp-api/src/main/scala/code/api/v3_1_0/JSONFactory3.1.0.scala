@@ -808,7 +808,8 @@ object JSONFactory310{
   def createBadLoginStatusJson(badLoginStatus: BadLoginAttempt) : BadLoginStatusJson = {
     BadLoginStatusJson(badLoginStatus.username,badLoginStatus.badAttemptsSinceLastSuccessOrReset, badLoginStatus.lastFailureDate)
   }
-  def createCallLimitJson(consumer: Consumer, rateLimits: List[((Option[Long], Option[Long], String), LimitCallPeriod)]) : CallLimitJson = {
+  /** The limits are the ones OBP enforces now (RateLimitingUtil.getActiveRateLimitsWithIds); rateLimits are the current call counts. */
+  def createCallLimitJson(activeLimit: code.api.util.RateLimitingJson.CallLimit, rateLimits: List[((Option[Long], Option[Long], String), LimitCallPeriod)]) : CallLimitJson = {
     val redisRateLimit = rateLimits match {
       case Nil => None
       case _   =>
@@ -837,12 +838,12 @@ object JSONFactory310{
     }
 
     CallLimitJson(
-      consumer.perSecondCallLimit.toString,
-      consumer.perMinuteCallLimit.toString,
-      consumer.perHourCallLimit.toString,
-      consumer.perDayCallLimit.toString,
-      consumer.perWeekCallLimit.toString,
-      consumer.perMonthCallLimit.toString,
+      activeLimit.per_second.toString,
+      activeLimit.per_minute.toString,
+      activeLimit.per_hour.toString,
+      activeLimit.per_day.toString,
+      activeLimit.per_week.toString,
+      activeLimit.per_month.toString,
       redisRateLimit
     )
 
