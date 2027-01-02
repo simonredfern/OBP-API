@@ -13,10 +13,9 @@ the dynamic family. The single exception is `AbacRule.IsActive`, which the creat
 
 The technical sandbox no longer provides a meaningful second line of defence:
 
-- `DynamicUtil.Sandbox` installs a `SecurityManager`, but on JDK 24 and later (JEP 486) this
-  enforces nothing (`DynamicUtil.scala:253-259` logs this).
+- Java 24 removed the Security Manager (JEP 486), and OBP-API needs Java 25, so nothing confines dynamic code. Compiling or running it needs `allow_user_generated_scala_code_without_sandbox=true` as well as `allow_user_generated_scala_code=true` (see `DynamicUtil.userCodeRefusal`).
 - The GraalVM JavaScript context is created with `HostAccess.ALL`, `PolyglotAccess.ALL` and
-  unrestricted host class lookup (`DynamicUtil.scala:486-529`).
+  unrestricted host class lookup (`DynamicUtil.createJsFunction`).
 - The OBP call allowlist (`dynamic_code_obp_calls_are_restricted`) is off by default and only
   blocks reflection and `ExecutionContext`; it has no notion of file, network or process access.
 

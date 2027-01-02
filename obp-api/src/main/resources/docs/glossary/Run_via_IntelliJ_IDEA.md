@@ -96,13 +96,13 @@ IntelliJ's ScalaTest runner launches the JVM itself instead of going through Mav
 
 Copy the `<argLine>` value verbatim from the surefire configuration in `obp-api/pom.xml` into the run configuration's **VM options**. `--add-opens java.base/java.lang=ALL-UNNAMED` is the load-bearing one; keep the rest so the IDE matches CI.
 
-**2. Without a few extra props, the dynamic-code tests fail.** `DynamicUtilJsEngineTest`, `DynamicCodeKillSwitchTest`, `DynamicMessageDocTest`, `DynamicResourceDocTest`, `ConnectorMethodTest` and `AbacRuleTests` all report `OBP-50020: User-generated dynamic code execution is disabled on this API instance`.
+**2. Without a few extra props, the dynamic-code tests fail.** `DynamicUtilJsEngineTest`, `DynamicCodeKillSwitchTest`, `DynamicMessageDocTest`, `DynamicResourceDocTest`, `ConnectorMethodTest` and `AbacRuleTests` all report `OBP-50020: User-generated dynamic code execution is disabled on this API instance`. With only the first of the two code settings, they report OBP-50021 instead.
 
 CI and `run_tests_parallel.sh` inject these at run time as `OBP_*` environment variables rather than writing them into the file. The IDE passes no environment, so add them to `test.default.props` (it is gitignored) or to the run configuration's **Environment variables**:
 
 ```
 allow_user_generated_scala_code
-dynamic_code_sandbox_permissions
+allow_user_generated_scala_code_without_sandbox
 mail.api.test.mode
 api_instance_id
 ```

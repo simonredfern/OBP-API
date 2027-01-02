@@ -255,11 +255,8 @@ println(s"Cached rules: ${stats("cached_rules")}")
 
 ## Security Considerations
 
-### Sandboxing
-The ABAC engine can execute rules in a sandboxed environment with restricted permissions. Configure via:
-```properties
-dynamic_code_sandbox_permissions=[]
-```
+### No sandbox for Scala rules
+A rule written in Scala runs with the full rights of the OBP-API process: nothing confines it on this Java version. Scala rules are compiled only when both `allow_user_generated_scala_code=true` and `allow_user_generated_scala_code_without_sandbox=true` are set. A rule written in CEL does not run arbitrary code and needs neither.
 
 ### Code Validation
 All rule code is compiled before execution. Invalid Scala code will be rejected at creation/update time.

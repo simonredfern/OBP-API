@@ -437,55 +437,29 @@ server_mode=apis
 
 **For portal/UI functionality:** Deploy the separate [OBP-Portal](https://github.com/OpenBankProject/OBP-Portal) application.
 
-## Dynamic Scala Code on JDK 24 and Later (Upgrade Note)
+## Dynamic Code Needs Two Settings
 
-**Affects only deployments that have `allow_user_generated_scala_code=true`.** If that property is
-absent or false - the default everywhere, including test and dev - nothing changes.
+**Affects only deployments that have `allow_user_generated_scala_code=true`.** If that property is absent or false, the default everywhere including test and dev, nothing changes.
 
-`allow_user_generated_scala_code` was switched on when `Sandbox.runInSandbox` still restricted the
-file, network and reflection access of user-supplied Scala. JEP 486 removed SecurityManager in JDK
-24, so `System.setSecurityManager` throws and `AccessController.doPrivileged` is a pass-through:
-the sandbox restricts nothing, and that one property now means "run arbitrary user-supplied Scala
-with the full rights of the JVM". `dynamic_code_sandbox_enable` and
-`dynamic_code_sandbox_permissions` have no effect on such a JVM either.
+`allow_user_generated_scala_code` lets callers with the right roles send code over the API: Scala, Java or JavaScript, in dynamic endpoints, dynamic resource docs, dynamic message docs, connector methods and ABAC rules. Nothing confines that code once it runs. Java 24 removed the Security Manager (JEP 486), and OBP-API needs Java 25. The JavaScript context can reach any Java class. So the code runs with the full rights of the OBP-API process, including its database and connector credentials.
 
-### What Changed
-
-On a JVM where no SecurityManager is installed, compiling user-supplied Scala is refused unless the
-operator accepts the unsandboxed risk a second time. Affected endpoints return:
-
-```
-OBP-50021: User-generated dynamic code execution is enabled, but this JVM cannot enforce the
-sandbox (SecurityManager was removed in JDK 24, JEP 486), so dynamic code runs with unrestricted
-file, network and reflection access.
-```
-
-Refusing to compile rather than refusing to boot keeps the failure scoped to the feature that lost
-its isolation; the rest of the API is unaffected.
-
-### Migration
-
-Two options. Either run on a JVM where the sandbox can still be installed, or state explicitly that
-running user code with no confinement is acceptable on this instance.
-
-**Before** (worked on JDK 23 and earlier, fails with OBP-50021 on JDK 24+):
+For that reason a second property must also be true before any of this code is compiled or run:
 
 ```properties
 allow_user_generated_scala_code=true
-```
-
-**After:**
-
-```properties
-allow_user_generated_scala_code=true
-# Required on JDK 24+: the sandbox cannot be installed, so dynamic code runs with the full
-# rights of the JVM. Set this only where that is genuinely acceptable.
+# Dynamic code runs with the full rights of the OBP-API process. Set this only where that is acceptable.
 allow_user_generated_scala_code_without_sandbox=true
 ```
 
-**Do not set the second property on an instance reachable by untrusted callers.** The feature
-compiles and runs Scala supplied over the API; with no enforceable sandbox, that is equivalent to
-granting those callers the privileges of the OBP-API process.
+Without the second property, the endpoints that compile or run the code return:
+
+```
+OBP-50021: User-generated dynamic code execution is enabled, but nothing can confine the code on this Java version. It would run with the full rights of the OBP-API process. Set allow_user_generated_scala_code_without_sandbox=true to accept that.
+```
+
+Refusing to compile, rather than refusing to start, affects only this feature. The rest of the API is unaffected.
+
+**Do not set the second property on an instance reachable by untrusted callers.** Anyone holding a role that creates dynamic code, such as `CanCreateConnectorMethod` or `CanCreateDynamicResourceDoc`, could then run any code as the OBP-API process. On an instance that needs the feature, consider `dynamic_code_requires_approval=true`, so that a second person approves each change to dynamic code before it goes live.
 
 ## Using Akka remote storage
 

@@ -342,18 +342,12 @@ run_shard() {
     # (see APIUtil.getPropsValue precedence above), so PasswordResetTest's real-SMTP-failure
     # scenario mutates this specific env var for its own scope via code.setup.EnvVarOverride
     # rather than relying on setPropsValues alone.
-    # OBP_DYNAMIC_CODE_SANDBOX_PERMISSIONS mirrors CI's dynamic_code_sandbox_permissions
-    # props line: without it the dynamic-code sandbox denies reflection/getenv and
-    # DynamicResourceDocTest's native-execution scenarios fail locally (CI green, local red).
     # OBP_ALLOW_USER_GENERATED_SCALA_CODE mirrors CI's allow_user_generated_scala_code=true:
     # the kill-switch defaults to false everywhere (including test/dev) with no run-mode
     # fallback, so DynamicUtilTest / ConnectorMethodTest / AbacRuleTests /
     # DynamicResourceDocTest / DynamicMessageDocTest / DynamicCodeKillSwitchTest's ON
     # scenarios need this set explicitly or they fail locally with OBP-50020.
-    # OBP_ALLOW_USER_GENERATED_SCALA_CODE_WITHOUT_SANDBOX is the second acceptance the same
-    # code path now requires: SecurityManager is gone on this JDK (JEP 486), so the sandbox
-    # enforces nothing and compileScalaCode refuses with OBP-50021 unless the operator says
-    # so a second time. The suite is exactly that case - knowingly unsandboxed, throwaway data.
+    # OBP_ALLOW_USER_GENERATED_SCALA_CODE_WITHOUT_SANDBOX is the second acceptance that compiling or running dynamic code needs: nothing confines it on this Java version, so it is refused with OBP-50021 unless the operator says so a second time. The suite is exactly that case: knowingly unconfined, on throwaway data.
     # OBP_ALLOW_CASCADE_DELETE mirrors CI's allow_cascade_delete=true: the cascade-delete
     # endpoints are off by default, and the Delete*CascadeTest suites get 404s without it.
     # OBP_BERLIN_GROUP_V1_3_ALIAS_PATH mirrors CI's berlin_group_v1_3_alias_path=0.6/v1
@@ -386,7 +380,6 @@ run_shard() {
     OBP_HOSTNAME="http://localhost:${port}" \
     OBP_HTTP4S_TEST_PORT="${http4s_port}" \
     OBP_MAIL_TEST_MODE="true" \
-    OBP_DYNAMIC_CODE_SANDBOX_PERMISSIONS='[new java.net.NetPermission("specifyStreamHandler"), new java.lang.reflect.ReflectPermission("suppressAccessChecks"), new java.lang.RuntimePermission("getenv.*"), new java.lang.RuntimePermission("accessDeclaredMembers"), new java.lang.RuntimePermission("getClassLoader")]' \
     OBP_ALLOW_USER_GENERATED_SCALA_CODE="true" \
     OBP_ALLOW_USER_GENERATED_SCALA_CODE_WITHOUT_SANDBOX="true" \
     OBP_ALLOW_CASCADE_DELETE="true" \
@@ -672,7 +665,6 @@ else
         OBP_HOSTNAME="http://localhost:${PROP_PORT}" \
         OBP_HTTP4S_TEST_PORT="${PROP_HTTP4S_PORT}" \
         OBP_MAIL_TEST_MODE="true" \
-        OBP_DYNAMIC_CODE_SANDBOX_PERMISSIONS='[new java.net.NetPermission("specifyStreamHandler"), new java.lang.reflect.ReflectPermission("suppressAccessChecks"), new java.lang.RuntimePermission("getenv.*"), new java.lang.RuntimePermission("accessDeclaredMembers"), new java.lang.RuntimePermission("getClassLoader")]' \
         OBP_ALLOW_USER_GENERATED_SCALA_CODE="true" \
         OBP_BERLIN_GROUP_V1_3_ALIAS_PATH="0.6/v1" \
         OBP_API_INSTANCE_ID="prop_gated_${PROP_PORT}" \

@@ -2029,13 +2029,8 @@ personal_data_collection_consent_country_waiver_list = Austria, Belgium, Bulgari
 # it must be set to true explicitly, there is no run-mode-based fallback.
 allow_user_generated_scala_code=false
 
-# Second, deliberate acceptance required for running user-supplied code at all on this JVM. On
-# JDK 24+ SecurityManager is gone (JEP 486), so nothing confines dynamic code: it runs with the
-# full rights of the OBP process. allow_user_generated_scala_code may have been switched on when a
-# sandbox still restricted file, network and reflection access, and the same switch now means
-# something much larger. With this prop false (the default), compileScalaCode refuses with
-# OBP-50021 rather than running the code. Set it to true only on an instance where running
-# user-supplied Scala with no confinement is genuinely acceptable.
+# A second, deliberate acceptance, needed before any user-supplied code is compiled or run, whether Scala, Java or JavaScript. Nothing confines that code: Java 24 removed the Security Manager (JEP 486), and the JavaScript context can reach any Java class. So it runs with the full rights of the OBP-API process.
+# With this prop false (the default), the code is refused with OBP-50021. Set it to true only on an instance where that is acceptable.
 allow_user_generated_scala_code_without_sandbox=false
 
 # NOTE: dynamic_code_sandbox_enable and dynamic_code_sandbox_permissions were removed.

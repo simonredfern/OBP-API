@@ -197,20 +197,14 @@ object DynamicUtil extends MdcLoggable{
   type DynamicFunction = (Array[AnyRef], Option[CallContext]) => Future[Box[(String, Option[CallContext])]]
 
   /**
-   * True when a SecurityManager is installed, i.e. when anything could confine dynamic code.
+   * The reason user-supplied code may not be compiled or run on this instance, or None when it may.
    *
-   * JEP 486 removed SecurityManager in JDK 24, and the permission-set wrapper that used it has been
-   * removed too (see DynamicCodeBody below), so on every JVM OBP supports this is false and
-   * dynamic code runs with the full rights of the process. Kept as the condition rather than
-   * hard-coded so the second acceptance below states what it is guarding against.
+   * Two settings must both be true. allow_user_generated_scala_code switches the feature on, for Scala, Java and JavaScript alike. Nothing confines the code once it runs: Java 24 removed the Security Manager, and the JavaScript context can reach any Java class. So allow_user_generated_scala_code_without_sandbox must also be true, to say that running code with the full rights of the OBP-API process is acceptable on this instance.
    */
-  private def sandboxCanEnforce: Boolean = System.getSecurityManager != null
-
-  /**
-   * True when the operator has explicitly accepted running user code with no enforceable sandbox.
-   */
-  private def unsandboxedExecutionAccepted: Boolean =
-    APIUtil.getPropsAsBoolValue("allow_user_generated_scala_code_without_sandbox", false)
+  private def userCodeRefusal: Option[Failure] =
+    if (!dynamicCodeExecutionEnabled) Some(Failure(ErrorMessages.DynamicCodeExecutionDisabled))
+    else if (!APIUtil.getPropsAsBoolValue("allow_user_generated_scala_code_without_sandbox", false)) Some(Failure(ErrorMessages.DynamicCodeExecutionUnsandboxed))
+    else None
 
   /**
    * Compile scala code
@@ -218,19 +212,8 @@ object DynamicUtil extends MdcLoggable{
    * @param code
    * @return compiled Full[function|object|class] or Failure
    */
-  def compileScalaCode[T](code: String): Box[T] = {
-    if (!dynamicCodeExecutionEnabled)
-      return Failure(ErrorMessages.DynamicCodeExecutionDisabled)
-    // Second consent, only on a runtime where nothing can confine the code. `allow_user_generated_scala_code`
-    // may have been turned on when a sandbox still restricted file, network and reflection access;
-    // on JDK 24+ nothing does, so the same switch now means something much larger than it did when
-    // it was set. Refusing to compile - rather than refusing to boot - keeps the failure
-    // scoped to the feature that lost its isolation, and leaves a deployment that means it one
-    // deliberate edit away from working. Default deployments are unaffected: the feature is off.
-    if (!sandboxCanEnforce && !unsandboxedExecutionAccepted)
-      return Failure(ErrorMessages.DynamicCodeExecutionUnsandboxed)
-    compileScalaCodeUnchecked[T](code)
-  }
+  def compileScalaCode[T](code: String): Box[T] =
+    userCodeRefusal getOrElse compileScalaCodeUnchecked[T](code)
 
   // Used ONLY by DynamicUtil.Validation's props-driven config parsing (operator config,
   // not user-generated code) so the app can still boot with the kill-switch off.
@@ -681,8 +664,7 @@ object DynamicUtil extends MdcLoggable{
   private val memoDynamicFunction = new Memo[String, Box[DynamicFunction]]
 
   def createJsFunction(methodBody:String, bindingVars: Map[String, AnyRef] = Map.empty): Box[DynamicFunction] =
-    if (!dynamicCodeExecutionEnabled) Failure(ErrorMessages.DynamicCodeExecutionDisabled)
-    else memoDynamicFunction.memoize("Javascript:" + methodBody) {
+    userCodeRefusal getOrElse memoDynamicFunction.memoize("Javascript:" + methodBody) {
     Box tryo {
       val jsCode = s"""async function processor(args, callContext) {
        $methodBody
@@ -726,8 +708,7 @@ object DynamicUtil extends MdcLoggable{
   private val javaEngine = (new ScriptEngineManager).getEngineByName("java")
 
   def createJavaFunction(methodBody:String): Box[DynamicFunction] =
-    if (!dynamicCodeExecutionEnabled) Failure(ErrorMessages.DynamicCodeExecutionDisabled)
-    else memoDynamicFunction.memoize("java:" + methodBody) {
+    userCodeRefusal getOrElse memoDynamicFunction.memoize("java:" + methodBody) {
     import com.openbankproject.commons.ExecutionContext.Implicits.global
     import com.openbankproject.commons.util.JsonAliases.compactRender
 
@@ -817,8 +798,7 @@ object DynamicUtil extends MdcLoggable{
    * before the function is ever returned or invoked.
    */
   def createJavaHttp4sEndpoint(methodBody: String): Box[code.api.util.APIUtil.Http4sEndpointIO] =
-    if (!dynamicCodeExecutionEnabled) Failure(ErrorMessages.DynamicCodeExecutionDisabled)
-    else {
+    userCodeRefusal getOrElse {
       import cats.effect.IO
       import code.api.util.APIUtil.Http4sEndpointIO
       import com.openbankproject.commons.ExecutionContext.Implicits.global
